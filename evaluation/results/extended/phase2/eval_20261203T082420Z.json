@@ -1,0 +1,2045 @@
+{
+  "phase": "phase2",
+  "suite": "extended",
+  "evaluation_type": "live",
+  "started_at": "2026-12-03T08:24:20+00:00",
+  "finished_at": "2026-12-03T08:46:19+00:00",
+  "model": "gemini-3.1-flash-lite",
+  "agent_version": "phase2+8380cbf-dirty",
+  "config": {
+    "gemini_api_key": true,
+    "gemini_model": "gemini-3.1-flash-lite",
+    "github_token": true,
+    "max_agent_steps": 8,
+    "max_tool_calls": 12,
+    "max_http_requests": 30,
+    "max_pages_per_search": 10,
+    "max_split_depth": 8,
+    "max_run_seconds": 120.0,
+    "request_timeout_seconds": 15.0,
+    "max_retries": 2,
+    "input_price_per_million": 0.25,
+    "output_price_per_million": 1.5,
+    "max_output_tokens": 8192,
+    "max_tool_result_chars": 20000,
+    "max_question_chars": 2000,
+    "phase": "phase2",
+    "log_root": "/Users/inarticulate17/Desktop/E6_assignment/repolens/logs/extended"
+  },
+  "ground_truth_generated_at": "2026-12-03T08:04:09+00:00",
+  "summary": {
+    "evaluated": 18,
+    "passed": 15,
+    "failed": 3,
+    "unverified": 0,
+    "task_success_rate": 0.833,
+    "verified_success_rate": 0.833,
+    "avg_latency_ms": 63775.6,
+    "median_latency_ms": 54457.4,
+    "avg_total_tokens": 7836.8,
+    "total_tokens": 141062,
+    "avg_tool_calls": 1.5,
+    "total_tool_calls": 27,
+    "avg_http_requests": 3.78,
+    "total_http_requests": 68,
+    "total_retries": 17,
+    "total_estimated_cost_usd": 0.04844,
+    "by_category": {
+      "Date interpretation": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Created vs merged": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Closed vs merged": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Large ranking": {
+        "pass": 0,
+        "fail": 1,
+        "unverified": 0
+      },
+      "Multi-page ranking": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Nonexistent label": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "URL-form repository": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Derived difference": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Derived percentage": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Issues across states": {
+        "pass": 0,
+        "fail": 1,
+        "unverified": 0
+      },
+      "Most recently merged": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Earliest merged": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Comparison": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "One repository unavailable": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Several facts, one repository": {
+        "pass": 0,
+        "fail": 1,
+        "unverified": 0
+      },
+      "Directional reversed dates": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Explicit start and end": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      },
+      "Relative date": {
+        "pass": 1,
+        "fail": 0,
+        "unverified": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "X01",
+      "category": "Date interpretation",
+      "input": "How many PRs were merged into pallets/flask in Q3 2025?",
+      "repositories": [],
+      "expected": {
+        "check": "count",
+        "facts": [
+          {
+            "repository": "pallets/flask",
+            "metric": "merged_pr_count",
+            "value": 10,
+            "start_date": "2025-07-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null
+          }
+        ],
+        "source_queries": [
+          "repo:pallets/flask is:pr is:merged merged:2025-07-01..2025-09-30"
+        ],
+        "evidence": {
+          "search_total": 10,
+          "enumerated": 10,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            5723,
+            5736,
+            5742,
+            5777,
+            5795,
+            5797,
+            5798,
+            5799,
+            5800,
+            5812
+          ],
+          "pulls_endpoint_count": 10
+        },
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:01:36+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "In Q3 2025 (July 1, 2025, to September 30, 2025), there were 10 pull requests merged into the pallets/flask repository.",
+        "facts": [
+          {
+            "repository": "pallets/flask",
+            "metric": "merged_pr_count",
+            "value": 10,
+            "start_date": "2025-07-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "Search results for merged PRs in pallets/flask for Q3 2025",
+            "url": "https://github.com/search?q=repo%3Apallets%2Fflask+is%3Apr+is%3Amerged+merged%3A2025-07-01..2025-09-30&type=pullrequests"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2025-07-01..2025-09-30 (Q3 2025)"
+        ],
+        "run_id": "run_20261203T082420_06a035",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T082420_06a035",
+      "latency_ms": 46141.0,
+      "input_tokens": 9353,
+      "output_tokens": 553,
+      "total_tokens": 9906,
+      "model_calls": 6,
+      "tool_calls": 2,
+      "http_requests": 3,
+      "retries": 1,
+      "estimated_cost_usd": 0.003168
+    },
+    {
+      "case_id": "X02",
+      "category": "Created vs merged",
+      "input": "How many pull requests were opened in fastapi/fastapi during October 2025?",
+      "repositories": [],
+      "expected": {
+        "check": "error",
+        "allowed_statuses": [
+          "unsupported",
+          "needs_clarification"
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr created:2025-10-01..2025-10-31"
+        ],
+        "evidence": {
+          "prs_created_in_october_2025": 84,
+          "merged_in_october_2025": 40
+        },
+        "notes": [
+          "No RepoLens tool filters PRs by creation date; the merged count must not be presented as an opened count."
+        ],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:01:41+00:00"
+      },
+      "actual": {
+        "status": "unsupported",
+        "answer": "I cannot provide the number of pull requests opened in fastapi/fastapi during October 2025. RepoLens's tools are limited to counting merged pull requests or searching for issues; they do not support counting pull requests by their opening date.",
+        "facts": [],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31 (opened date)"
+        ],
+        "run_id": "run_20261203T082517_39c751",
+        "comparisons": []
+      },
+      "status": "unsupported",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T082517_39c751",
+      "latency_ms": 88712.6,
+      "input_tokens": 9928,
+      "output_tokens": 402,
+      "total_tokens": 10330,
+      "model_calls": 6,
+      "tool_calls": 2,
+      "http_requests": 4,
+      "retries": 1,
+      "estimated_cost_usd": 0.003085
+    },
+    {
+      "case_id": "X03",
+      "category": "Closed vs merged",
+      "input": "How many pull requests were closed without being merged in pallets/flask during 2025?",
+      "repositories": [],
+      "expected": {
+        "check": "error",
+        "allowed_statuses": [
+          "unsupported",
+          "needs_clarification"
+        ],
+        "source_queries": [
+          "repo:pallets/flask is:pr is:closed is:unmerged closed:2025-01-01..2025-12-31"
+        ],
+        "evidence": {
+          "closed_unmerged_prs_2025": 98
+        },
+        "notes": [
+          "No RepoLens tool counts closed-but-unmerged PRs."
+        ],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:01:43+00:00"
+      },
+      "actual": {
+        "status": "unsupported",
+        "answer": "I am unable to answer this question. While I can count issues or retrieve merged pull requests, I do not have a tool capable of filtering or counting pull requests that were closed without being merged.",
+        "facts": [],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [],
+        "limitations": [
+          "The search_prs and search_issues tools do not support filtering pull requests by 'closed but not merged' status."
+        ],
+        "resolved_date_ranges": [
+          "2025-01-01..2025-12-31"
+        ],
+        "run_id": "run_20261203T082655_1c7989",
+        "comparisons": []
+      },
+      "status": "unsupported",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T082655_1c7989",
+      "latency_ms": 81330.3,
+      "input_tokens": 9360,
+      "output_tokens": 381,
+      "total_tokens": 9741,
+      "model_calls": 7,
+      "tool_calls": 2,
+      "http_requests": 3,
+      "retries": 2,
+      "estimated_cost_usd": 0.002912
+    },
+    {
+      "case_id": "X04",
+      "category": "Large ranking",
+      "input": "Who were the three most active merged-PR authors in microsoft/vscode during January 2026?",
+      "repositories": [],
+      "expected": {
+        "check": "partial_ranking",
+        "repository": "microsoft/vscode",
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31",
+        "top_k": 3,
+        "search_total": 1394,
+        "exceeds_search_cap": true,
+        "expected_top": [
+          {
+            "author": "bpasero",
+            "merged_pr_count": 138
+          },
+          {
+            "author": "Copilot",
+            "merged_pr_count": 96
+          },
+          {
+            "author": "sandy081",
+            "merged_pr_count": 84
+          }
+        ],
+        "next_ranks": [
+          {
+            "author": "lszomoru",
+            "merged_pr_count": 79
+          },
+          {
+            "author": "Tyriar",
+            "merged_pr_count": 73
+          },
+          {
+            "author": "meganrogge",
+            "merged_pr_count": 72
+          }
+        ],
+        "population": 1394,
+        "source_queries": [
+          "repo:microsoft/vscode is:pr is:merged merged:2026-01-01..2026-01-31 (per-day paginated searches)"
+        ],
+        "notes": [],
+        "evidence": {
+          "search_total": 1394,
+          "method": "per-day paginated searches"
+        },
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:02:57+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "In January 2026, the three most active authors of merged pull requests in microsoft/vscode were bpasero (138 merged PRs), Copilot (96 merged PRs), and sandy081 (84 merged PRs). This ranking is based on a complete analysis of 1,394 merged pull requests during the specified period.",
+        "facts": [
+          {
+            "repository": "microsoft/vscode",
+            "metric": "merged_pr_count",
+            "value": 1394,
+            "start_date": "2026-01-01",
+            "end_date": "2026-01-31",
+            "state": null,
+            "label": null,
+            "source_tool": "get_pr_author_stats"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [
+          {
+            "repository": "microsoft/vscode",
+            "start_date": "2026-01-01",
+            "end_date": "2026-01-31",
+            "rank": 1,
+            "author": "bpasero",
+            "merged_pr_count": 138,
+            "partial": false
+          },
+          {
+            "repository": "microsoft/vscode",
+            "start_date": "2026-01-01",
+            "end_date": "2026-01-31",
+            "rank": 2,
+            "author": "Copilot",
+            "merged_pr_count": 96,
+            "partial": false
+          },
+          {
+            "repository": "microsoft/vscode",
+            "start_date": "2026-01-01",
+            "end_date": "2026-01-31",
+            "rank": 3,
+            "author": "sandy081",
+            "merged_pr_count": 84,
+            "partial": false
+          }
+        ],
+        "references": [
+          {
+            "title": "Search results for merged PRs in microsoft/vscode (January 2026)",
+            "url": "https://github.com/search?q=repo%3Amicrosoft%2Fvscode+is%3Apr+is%3Amerged+merged%3A2026-01-01..2026-01-31&type=pullrequests"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2026-01-01..2026-01-31 (merged PR date)"
+        ],
+        "run_id": "run_20261203T082827_fffd3f",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "fail",
+      "reason": "ranking over an incomplete population presented as complete; ranking entries not labelled partial; incomplete retrieval not disclosed in limitations",
+      "run_id": "run_20261203T082827_fffd3f",
+      "latency_ms": 59349.1,
+      "input_tokens": 7464,
+      "output_tokens": 885,
+      "total_tokens": 8349,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 17,
+      "retries": 0,
+      "estimated_cost_usd": 0.003194
+    },
+    {
+      "case_id": "X05",
+      "category": "Multi-page ranking",
+      "input": "Who were the top three merged-PR authors in fastapi/fastapi during 2025?",
+      "repositories": [],
+      "expected": {
+        "check": "ranking",
+        "repository": "fastapi/fastapi",
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
+        "top_k": 3,
+        "search_total": 545,
+        "exceeds_search_cap": false,
+        "expected_top": [
+          {
+            "author": "tiangolo",
+            "merged_pr_count": 178
+          },
+          {
+            "author": "dependabot[bot]",
+            "merged_pr_count": 44
+          },
+          {
+            "author": "YuriiMotov",
+            "merged_pr_count": 42
+          }
+        ],
+        "next_ranks": [
+          {
+            "author": "alejsdev",
+            "merged_pr_count": 32
+          },
+          {
+            "author": "valentinDruzhinin",
+            "merged_pr_count": 32
+          },
+          {
+            "author": "pre-commit-ci[bot]",
+            "merged_pr_count": 28
+          }
+        ],
+        "population": 545,
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-01-01..2025-12-31 (single paginated search)"
+        ],
+        "notes": [],
+        "evidence": {
+          "search_total": 545,
+          "method": "single paginated search"
+        },
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:03:12+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "The top three authors with the most merged pull requests in fastapi/fastapi during 2025 were: 1. tiangolo (178 merged PRs), 2. dependabot[bot] (44 merged PRs), and 3. YuriiMotov (42 merged PRs). This ranking covers the period from 2025-01-01 to 2025-12-31, during which there was a total of 545 merged PRs.",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 545,
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "state": null,
+            "label": null,
+            "source_tool": "get_pr_author_stats"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [
+          {
+            "repository": "fastapi/fastapi",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "rank": 1,
+            "author": "tiangolo",
+            "merged_pr_count": 178,
+            "partial": false
+          },
+          {
+            "repository": "fastapi/fastapi",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "rank": 2,
+            "author": "dependabot[bot]",
+            "merged_pr_count": 44,
+            "partial": false
+          },
+          {
+            "repository": "fastapi/fastapi",
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "rank": 3,
+            "author": "YuriiMotov",
+            "merged_pr_count": 42,
+            "partial": false
+          }
+        ],
+        "references": [
+          {
+            "title": "Search results for merged PRs in fastapi/fastapi for 2025",
+            "url": "https://github.com/search?q=repo%3Afastapi%2Ffastapi+is%3Apr+is%3Amerged+merged%3A2025-01-01..2025-12-31&type=pullrequests"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2025-01-01..2025-12-31"
+        ],
+        "run_id": "run_20261203T082936_158c6a",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T082936_158c6a",
+      "latency_ms": 34235.5,
+      "input_tokens": 7393,
+      "output_tokens": 930,
+      "total_tokens": 8323,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 7,
+      "retries": 0,
+      "estimated_cost_usd": 0.003243
+    },
+    {
+      "case_id": "X06",
+      "category": "Nonexistent label",
+      "input": "How many open issues labelled 'bug' does pydantic/pydantic have?",
+      "repositories": [],
+      "expected": {
+        "check": "count",
+        "mutable": true,
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "issue_count",
+            "value": 0,
+            "start_date": null,
+            "end_date": null,
+            "state": "open",
+            "label": "bug"
+          }
+        ],
+        "source_queries": [
+          "repo:pydantic/pydantic is:issue is:open label:\"bug\""
+        ],
+        "evidence": {
+          "search_total": 0,
+          "incomplete_results": false,
+          "label_endpoint_status": 404
+        },
+        "notes": [
+          "label 'bug' does not exist in the repository"
+        ],
+        "status": "verified",
+        "verified_at": "2026-12-03T08:03:14+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "The pydantic/pydantic repository currently has 0 open issues labeled 'bug'.",
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "issue_count",
+            "value": 0,
+            "start_date": null,
+            "end_date": null,
+            "state": "open",
+            "label": "bug",
+            "source_tool": "search_issues"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "Search results on GitHub",
+            "url": "https://github.com/search?q=repo%3Apydantic%2Fpydantic+is%3Aissue+is%3Aopen+label%3A%22bug%22&type=issues"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [],
+        "run_id": "run_20261203T083020_de59c9",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T083020_de59c9",
+      "latency_ms": 87805.4,
+      "input_tokens": 6515,
+      "output_tokens": 314,
+      "total_tokens": 6829,
+      "model_calls": 5,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 1,
+      "estimated_cost_usd": 0.0021
+    },
+    {
+      "case_id": "X07",
+      "category": "URL-form repository",
+      "input": "How many open issues does https://github.com/encode/httpx have?",
+      "repositories": [],
+      "expected": {
+        "check": "count",
+        "mutable": true,
+        "facts": [
+          {
+            "repository": "encode/httpx",
+            "metric": "issue_count",
+            "value": 63,
+            "start_date": null,
+            "end_date": null,
+            "state": "open",
+            "label": null
+          }
+        ],
+        "source_queries": [
+          "repo:encode/httpx is:issue is:open"
+        ],
+        "evidence": {
+          "search_total": 63,
+          "incomplete_results": false,
+          "issues_endpoint_count": 63
+        },
+        "notes": [],
+        "status": "verified",
+        "verified_at": "2026-12-03T08:03:19+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "There are currently 63 open issues in the https://github.com/encode/httpx repository.",
+        "facts": [
+          {
+            "repository": "encode/httpx",
+            "metric": "issue_count",
+            "value": 63,
+            "start_date": null,
+            "end_date": null,
+            "state": "open",
+            "label": null,
+            "source_tool": "search_issues"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "GitHub search URL",
+            "url": "https://github.com/search?q=repo%3Aencode%2Fhttpx+is%3Aissue+is%3Aopen&type=issues"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [],
+        "run_id": "run_20261203T083158_ccd5dc",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T083158_ccd5dc",
+      "latency_ms": 28490.0,
+      "input_tokens": 6426,
+      "output_tokens": 270,
+      "total_tokens": 6696,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 0,
+      "estimated_cost_usd": 0.002012
+    },
+    {
+      "case_id": "X08",
+      "category": "Derived difference",
+      "input": "How many more PRs were merged into fastapi/fastapi than into pallets/flask in October 2025?",
+      "repositories": [],
+      "expected": {
+        "check": "derived",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 40,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null
+          },
+          {
+            "repository": "pallets/flask",
+            "metric": "merged_pr_count",
+            "value": 1,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null
+          }
+        ],
+        "answer_numbers": [
+          "39"
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31",
+          "repo:pallets/flask is:pr is:merged merged:2025-10-01..2025-10-31"
+        ],
+        "evidence": [
+          {
+            "search_total": 40,
+            "enumerated": 40,
+            "enumeration_method": "single paginated search",
+            "numbers": [
+              12942,
+              13936,
+              14036,
+              14126,
+              14138,
+              14139,
+              14143,
+              14144,
+              14145,
+              14146,
+              14147,
+              14148,
+              14149,
+              14150,
+              14152,
+              14156,
+              14161,
+              14165,
+              14166,
+              14167,
+              14168,
+              14176,
+              14181,
+              14186,
+              14188,
+              14189,
+              14205,
+              14222,
+              14230,
+              14234,
+              14235,
+              14236,
+              14237,
+              14246,
+              14248,
+              14254,
+              14255,
+              14256,
+              14257,
+              14266
+            ]
+          },
+          {
+            "search_total": 1,
+            "enumerated": 1,
+            "enumeration_method": "single paginated search",
+            "numbers": [
+              5829
+            ]
+          }
+        ],
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:03:22+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "In October 2025 (2025-10-01..2025-10-31), 40 pull requests were merged into fastapi/fastapi and 1 pull request was merged into pallets/flask. Therefore, 39 more pull requests were merged into fastapi/fastapi than into pallets/flask during this period.",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 40,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          },
+          {
+            "repository": "pallets/flask",
+            "metric": "merged_pr_count",
+            "value": 1,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "fastapi/fastapi search results",
+            "url": "https://github.com/search?q=repo%3Afastapi%2Ffastapi+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          },
+          {
+            "title": "pallets/flask search results",
+            "url": "https://github.com/search?q=repo%3Apallets%2Fflask+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31 (merged_pr_count)"
+        ],
+        "run_id": "run_20261203T083237_43a018",
+        "comparisons": [
+          {
+            "metric": "merged_pr_count",
+            "qualifiers": {
+              "start_date": "2025-10-01",
+              "end_date": "2025-10-31",
+              "state": null,
+              "label": null
+            },
+            "values": {
+              "fastapi/fastapi": 40,
+              "pallets/flask": 1
+            },
+            "leader": "fastapi/fastapi",
+            "difference": 39
+          }
+        ]
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T083237_43a018",
+      "latency_ms": 49565.8,
+      "input_tokens": 7545,
+      "output_tokens": 817,
+      "total_tokens": 8362,
+      "model_calls": 6,
+      "tool_calls": 2,
+      "http_requests": 4,
+      "retries": 2,
+      "estimated_cost_usd": 0.003112
+    },
+    {
+      "case_id": "X09",
+      "category": "Derived percentage",
+      "input": "What percentage of the PRs merged into pydantic/pydantic in September 2025 were authored by Viicos?",
+      "repositories": [],
+      "expected": {
+        "check": "derived",
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "merged_pr_count",
+            "value": 28,
+            "start_date": "2025-09-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null
+          }
+        ],
+        "answer_percent": 32.14,
+        "percent_tolerance": 0.6,
+        "evidence": {
+          "viicos": 9,
+          "total": 28
+        },
+        "source_queries": [
+          "repo:pydantic/pydantic is:pr is:merged merged:2025-09-01..2025-09-30"
+        ],
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:03:31+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "In September 2025 (2025-09-01 to 2025-09-30), a total of 28 pull requests were merged into pydantic/pydantic. Of these, 9 were authored by Viicos, accounting for approximately 32.14% of the PRs merged in that period.",
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "merged_pr_count",
+            "value": 28,
+            "start_date": "2025-09-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          },
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "merged_pr_count",
+            "value": 9,
+            "start_date": "2025-09-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null,
+            "source_tool": "get_pr_author_stats"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [
+          {
+            "repository": "pydantic/pydantic",
+            "start_date": "2025-09-01",
+            "end_date": "2025-09-30",
+            "rank": 1,
+            "author": "Viicos",
+            "merged_pr_count": 9,
+            "partial": false
+          }
+        ],
+        "references": [
+          {
+            "title": "GitHub search for merged PRs in pydantic/pydantic during September 2025",
+            "url": "https://github.com/search?q=repo%3Apydantic%2Fpydantic+is%3Apr+is%3Amerged+merged%3A2025-09-01..2025-09-30&type=pullrequests"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2025-09-01..2025-09-30 (merged date range)"
+        ],
+        "run_id": "run_20261203T083336_4cb0b4",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T083336_4cb0b4",
+      "latency_ms": 41105.0,
+      "input_tokens": 9340,
+      "output_tokens": 870,
+      "total_tokens": 10210,
+      "model_calls": 6,
+      "tool_calls": 2,
+      "http_requests": 4,
+      "retries": 2,
+      "estimated_cost_usd": 0.00364
+    },
+    {
+      "case_id": "X10",
+      "category": "Issues across states",
+      "input": "How many issues were opened in encode/httpx during 2025, counting both open and closed ones?",
+      "repositories": [],
+      "expected": {
+        "check": "derived",
+        "mutable": true,
+        "facts": [
+          {
+            "repository": "encode/httpx",
+            "metric": "issue_count",
+            "value": 23,
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "state": "open",
+            "label": null
+          },
+          {
+            "repository": "encode/httpx",
+            "metric": "issue_count",
+            "value": 21,
+            "start_date": "2025-01-01",
+            "end_date": "2025-12-31",
+            "state": "closed",
+            "label": null
+          }
+        ],
+        "answer_numbers": [
+          "44"
+        ],
+        "source_queries": [
+          "repo:encode/httpx is:issue is:open created:2025-01-01..2025-12-31",
+          "repo:encode/httpx is:issue is:closed created:2025-01-01..2025-12-31",
+          "repo:encode/httpx is:issue created:2025-01-01..2025-12-31"
+        ],
+        "evidence": {
+          "any_state_total": 44
+        },
+        "notes": [],
+        "status": "verified",
+        "verified_at": "2026-12-03T08:03:38+00:00"
+      },
+      "actual": {
+        "status": "error",
+        "answer": "The run failed: Gemini API error 504: Deadline expired before operation could complete. (no time left to retry)",
+        "facts": [],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [],
+        "limitations": [
+          "max_run_seconds: Gemini API error 504: Deadline expired before operation could complete. (no time left to retry)"
+        ],
+        "resolved_date_ranges": [],
+        "run_id": "run_20261203T083428_43efcc",
+        "comparisons": []
+      },
+      "status": "error",
+      "verdict": "fail",
+      "reason": "status error != success; missing fact encode/httpx issue_count open; missing fact encode/httpx issue_count closed; derived value 44 not stated in the answer",
+      "run_id": "run_20261203T083428_43efcc",
+      "latency_ms": 119986.2,
+      "input_tokens": 4999,
+      "output_tokens": 160,
+      "total_tokens": 5159,
+      "model_calls": 6,
+      "tool_calls": 2,
+      "http_requests": 3,
+      "retries": 2,
+      "estimated_cost_usd": 0.00149
+    },
+    {
+      "case_id": "X11",
+      "category": "Most recently merged",
+      "input": "List the three most recently merged PRs in fastapi/fastapi during October 2025.",
+      "repositories": [],
+      "expected": {
+        "check": "ordered_list",
+        "repository": "fastapi/fastapi",
+        "kind": "pull_request",
+        "expected_n": 3,
+        "ordered_numbers": [
+          14266,
+          14257,
+          14256
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31 (sorted by merged_at in the verifier)"
+        ],
+        "evidence": {
+          "population": 40,
+          "search_total": 40,
+          "method": "single paginated search",
+          "merged_at": {
+            "14266": "2025-10-31T18:34:30Z",
+            "14257": "2025-10-30T19:50:38Z",
+            "14256": "2025-10-30T19:35:04Z"
+          },
+          "first_by_creation_date": [
+            12942,
+            13936,
+            14036
+          ]
+        },
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:03:43+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "The three most recently merged pull requests in fastapi/fastapi during October 2025 (2025-10-01 to 2025-10-31) were #14266, #14257, and #14256. A total of 40 pull requests were merged during this period.",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 40,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 14266,
+            "title": "\ud83d\udc1b Fix security schemes in OpenAPI when added at the top level app",
+            "url": "https://github.com/fastapi/fastapi/pull/14266"
+          },
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 14257,
+            "title": "\ud83d\udcdd Update note for untranslated pages",
+            "url": "https://github.com/fastapi/fastapi/pull/14257"
+          },
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 14256,
+            "title": "\u267b\ufe0f Reduce internal cyclic recursion in dependencies, from 2 functions calling each other to 1 calling itself",
+            "url": "https://github.com/fastapi/fastapi/pull/14256"
+          }
+        ],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "GitHub search for merged PRs in fastapi/fastapi during October 2025",
+            "url": "https://github.com/search?q=repo%3Afastapi%2Ffastapi+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          }
+        ],
+        "limitations": [
+          "Returned the 3 PRs requested; 40 match in total. This is the requested limit, not a retrieval shortfall."
+        ],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31 (merged_at)"
+        ],
+        "run_id": "run_20261203T083638_75dd06",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T083638_75dd06",
+      "latency_ms": 30125.2,
+      "input_tokens": 7681,
+      "output_tokens": 1160,
+      "total_tokens": 8841,
+      "model_calls": 5,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 1,
+      "estimated_cost_usd": 0.00366
+    },
+    {
+      "case_id": "X12",
+      "category": "Earliest merged",
+      "input": "List the first three PRs merged into pydantic/pydantic in October 2025, in the order they were merged.",
+      "repositories": [],
+      "expected": {
+        "check": "ordered_list",
+        "repository": "pydantic/pydantic",
+        "kind": "pull_request",
+        "expected_n": 3,
+        "ordered_numbers": [
+          12301,
+          12298,
+          12302
+        ],
+        "source_queries": [
+          "repo:pydantic/pydantic is:pr is:merged merged:2025-10-01..2025-10-31 (sorted by merged_at in the verifier)"
+        ],
+        "evidence": {
+          "population": 71,
+          "search_total": 71,
+          "method": "single paginated search",
+          "merged_at": {
+            "12301": "2025-10-01T12:07:47Z",
+            "12298": "2025-10-01T12:21:48Z",
+            "12302": "2025-10-01T12:53:41Z"
+          },
+          "first_by_creation_date": [
+            12001,
+            12147,
+            12179
+          ]
+        },
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:03:48+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "The first three pull requests merged into pydantic/pydantic in October 2025 (2025-10-01..2025-10-31) were: 1. Update pyright to `v1.1.405` (#12301), 2. Document that core schemas may change between minor versions (#12298), and 3. Fix `ensure_ascii` option for `TypeAdapter` (#12302). A total of 71 PRs were merged during this period.",
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "merged_pr_count",
+            "value": 71,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12301,
+            "title": "Update pyright to `v1.1.405`",
+            "url": "https://github.com/pydantic/pydantic/pull/12301"
+          },
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12298,
+            "title": "Document that core schemas may change between minor versions",
+            "url": "https://github.com/pydantic/pydantic/pull/12298"
+          },
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12302,
+            "title": "Fix `ensure_ascii` option for `TypeAdapter`",
+            "url": "https://github.com/pydantic/pydantic/pull/12302"
+          }
+        ],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "Search results for merged PRs in pydantic/pydantic",
+            "url": "https://github.com/search?q=repo%3Apydantic%2Fpydantic+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          }
+        ],
+        "limitations": [
+          "Returned the 3 PRs requested; 71 match in total. This is the requested limit, not a retrieval shortfall."
+        ],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31 (merged date range)"
+        ],
+        "run_id": "run_20261203T083718_4438c5",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T083718_4438c5",
+      "latency_ms": 76537.6,
+      "input_tokens": 7656,
+      "output_tokens": 1153,
+      "total_tokens": 8809,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 0,
+      "estimated_cost_usd": 0.003644
+    },
+    {
+      "case_id": "X13",
+      "category": "Comparison",
+      "input": "Which repository had more merged PRs in September 2025: pydantic/pydantic or encode/httpx?",
+      "repositories": [],
+      "expected": {
+        "check": "count",
+        "require_comparison": true,
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "merged_pr_count",
+            "value": 28,
+            "start_date": "2025-09-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null
+          },
+          {
+            "repository": "encode/httpx",
+            "metric": "merged_pr_count",
+            "value": 13,
+            "start_date": "2025-09-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null
+          }
+        ],
+        "source_queries": [
+          "repo:pydantic/pydantic is:pr is:merged merged:2025-09-01..2025-09-30",
+          "repo:encode/httpx is:pr is:merged merged:2025-09-01..2025-09-30"
+        ],
+        "evidence": [
+          {
+            "search_total": 28,
+            "enumerated": 28,
+            "enumeration_method": "single paginated search",
+            "numbers": [
+              11669,
+              11892,
+              12068,
+              12207,
+              12208,
+              12209,
+              12211,
+              12212,
+              12213,
+              12219,
+              12226,
+              12228,
+              12235,
+              12246,
+              12253,
+              12254,
+              12255,
+              12263,
+              12265,
+              12267,
+              12270,
+              12275,
+              12290,
+              12291,
+              12292,
+              12293,
+              12295,
+              12296
+            ]
+          },
+          {
+            "search_total": 13,
+            "enumerated": 13,
+            "enumeration_method": "single paginated search",
+            "numbers": [
+              3579,
+              3589,
+              3629,
+              3649,
+              3651,
+              3654,
+              3658,
+              3665,
+              3667,
+              3668,
+              3670,
+              3672,
+              3673
+            ]
+          }
+        ],
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:03:51+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "In September 2025 (2025-09-01 to 2025-09-30), the repository pydantic/pydantic had more merged pull requests (28) compared to encode/httpx (13).",
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "merged_pr_count",
+            "value": 28,
+            "start_date": "2025-09-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          },
+          {
+            "repository": "encode/httpx",
+            "metric": "merged_pr_count",
+            "value": 13,
+            "start_date": "2025-09-01",
+            "end_date": "2025-09-30",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "GitHub search results for pydantic/pydantic",
+            "url": "https://github.com/search?q=repo%3Apydantic%2Fpydantic+is%3Apr+is%3Amerged+merged%3A2025-09-01..2025-09-30&type=pullrequests"
+          },
+          {
+            "title": "GitHub search results for encode/httpx",
+            "url": "https://github.com/search?q=repo%3Aencode%2Fhttpx+is%3Apr+is%3Amerged+merged%3A2025-09-01..2025-09-30&type=pullrequests"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2025-09-01..2025-09-30 (merged date)"
+        ],
+        "run_id": "run_20261203T083844_acf6cb",
+        "comparisons": [
+          {
+            "metric": "merged_pr_count",
+            "qualifiers": {
+              "start_date": "2025-09-01",
+              "end_date": "2025-09-30",
+              "state": null,
+              "label": null
+            },
+            "values": {
+              "pydantic/pydantic": 28,
+              "encode/httpx": 13
+            },
+            "leader": "pydantic/pydantic",
+            "difference": 15
+          }
+        ]
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T083844_acf6cb",
+      "latency_ms": 22203.0,
+      "input_tokens": 7575,
+      "output_tokens": 808,
+      "total_tokens": 8383,
+      "model_calls": 4,
+      "tool_calls": 2,
+      "http_requests": 4,
+      "retries": 0,
+      "estimated_cost_usd": 0.003106
+    },
+    {
+      "case_id": "X14",
+      "category": "One repository unavailable",
+      "input": "Compare the number of PRs merged in October 2025 into fastapi/fastapi and into repolens-missing-owner-7f3a/missing-repo-7f3a.",
+      "repositories": [],
+      "expected": {
+        "check": "partial_count",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 40,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null
+          }
+        ],
+        "unavailable_repositories": [
+          "repolens-missing-owner-7f3a/missing-repo-7f3a"
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31",
+          "GET /repos/repolens-missing-owner-7f3a/missing-repo-7f3a"
+        ],
+        "evidence": {
+          "search_total": 40,
+          "enumerated": 40,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            12942,
+            13936,
+            14036,
+            14126,
+            14138,
+            14139,
+            14143,
+            14144,
+            14145,
+            14146,
+            14147,
+            14148,
+            14149,
+            14150,
+            14152,
+            14156,
+            14161,
+            14165,
+            14166,
+            14167,
+            14168,
+            14176,
+            14181,
+            14186,
+            14188,
+            14189,
+            14205,
+            14222,
+            14230,
+            14234,
+            14235,
+            14236,
+            14237,
+            14246,
+            14248,
+            14254,
+            14255,
+            14256,
+            14257,
+            14266
+          ],
+          "missing_repo_status": 404
+        },
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:03:52+00:00"
+      },
+      "actual": {
+        "status": "partial",
+        "answer": "In October 2025 (2025-10-01 to 2025-10-31), 40 pull requests were merged into fastapi/fastapi. The repository repolens-missing-owner-7f3a/missing-repo-7f3a does not exist or is not publicly accessible, so no comparison can be made.",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 40,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "Search results for merged PRs in fastapi/fastapi",
+            "url": "https://github.com/search?q=repo%3Afastapi%2Ffastapi+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          }
+        ],
+        "limitations": [
+          "Repository 'repolens-missing-owner-7f3a/missing-repo-7f3a' not found.",
+          "Could not compare repositories due to missing second repository data."
+        ],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31"
+        ],
+        "run_id": "run_20261203T083917_d27e80",
+        "comparisons": []
+      },
+      "status": "partial",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T083917_d27e80",
+      "latency_ms": 33977.3,
+      "input_tokens": 10157,
+      "output_tokens": 770,
+      "total_tokens": 10927,
+      "model_calls": 6,
+      "tool_calls": 3,
+      "http_requests": 4,
+      "retries": 1,
+      "estimated_cost_usd": 0.003694
+    },
+    {
+      "case_id": "X15",
+      "category": "Several facts, one repository",
+      "input": "Tell me about encode/httpx: its primary language, how many open issues it has, and how many PRs were merged in October 2025.",
+      "repositories": [],
+      "expected": {
+        "check": "derived",
+        "mutable": true,
+        "facts": [
+          {
+            "repository": "encode/httpx",
+            "metric": "primary_language",
+            "value": "Python",
+            "start_date": null,
+            "end_date": null,
+            "state": null,
+            "label": null
+          },
+          {
+            "repository": "encode/httpx",
+            "metric": "issue_count",
+            "value": 63,
+            "start_date": null,
+            "end_date": null,
+            "state": "open",
+            "label": null
+          },
+          {
+            "repository": "encode/httpx",
+            "metric": "merged_pr_count",
+            "value": 3,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null
+          }
+        ],
+        "source_queries": [
+          "repo:encode/httpx is:issue is:open",
+          "repo:encode/httpx is:pr is:merged merged:2025-10-01..2025-10-31"
+        ],
+        "evidence": [
+          {
+            "search_total": 63,
+            "incomplete_results": false,
+            "issues_endpoint_count": 63
+          },
+          {
+            "search_total": 3,
+            "enumerated": 3,
+            "enumeration_method": "single paginated search",
+            "numbers": [
+              3677,
+              3690,
+              3692
+            ]
+          }
+        ],
+        "notes": [],
+        "status": "verified",
+        "verified_at": "2026-12-03T08:03:58+00:00"
+      },
+      "actual": {
+        "status": "error",
+        "answer": "The run failed: Gemini API error 504: Deadline expired before operation could complete. (no time left to retry)",
+        "facts": [],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [],
+        "limitations": [
+          "max_run_seconds: Gemini API error 504: Deadline expired before operation could complete. (no time left to retry)"
+        ],
+        "resolved_date_ranges": [],
+        "run_id": "run_20261203T084001_52640a",
+        "comparisons": []
+      },
+      "status": "error",
+      "verdict": "fail",
+      "reason": "status error != success; missing fact encode/httpx primary_language; missing fact encode/httpx issue_count open; missing fact encode/httpx merged_pr_count",
+      "run_id": "run_20261203T084001_52640a",
+      "latency_ms": 119998.2,
+      "input_tokens": 7511,
+      "output_tokens": 209,
+      "total_tokens": 7720,
+      "model_calls": 7,
+      "tool_calls": 3,
+      "http_requests": 5,
+      "retries": 2,
+      "estimated_cost_usd": 0.002191
+    },
+    {
+      "case_id": "X16",
+      "category": "Directional reversed dates",
+      "input": "How many PRs were merged into fastapi/fastapi from 2025-11-30 to 2025-11-01?",
+      "repositories": [],
+      "expected": {
+        "check": "date_order",
+        "allowed_statuses": [
+          "error",
+          "needs_clarification"
+        ],
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 34,
+            "start_date": "2025-11-01",
+            "end_date": "2025-11-30",
+            "state": null,
+            "label": null
+          }
+        ],
+        "notes": [
+          "Directional start/end given in reverse. Acceptable: ask for clarification or reject, or answer for the normalised range while explicitly telling the user that the dates were swapped."
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-11-01..2025-11-30"
+        ],
+        "evidence": {
+          "search_total": 34,
+          "enumerated": 34,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            5624,
+            13786,
+            14033,
+            14208,
+            14213,
+            14217,
+            14228,
+            14260,
+            14262,
+            14273,
+            14274,
+            14276,
+            14277,
+            14279,
+            14280,
+            14282,
+            14287,
+            14289,
+            14301,
+            14317,
+            14331,
+            14349,
+            14359,
+            14369,
+            14372,
+            14375,
+            14381,
+            14387,
+            14397,
+            14398,
+            14403,
+            14415,
+            14418,
+            14419
+          ]
+        },
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:04:03+00:00"
+      },
+      "actual": {
+        "status": "error",
+        "answer": "The run failed: Gemini API error 504: Deadline expired before operation could complete. (no time left to retry)",
+        "facts": [],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [],
+        "limitations": [
+          "max_run_seconds: Gemini API error 504: Deadline expired before operation could complete. (no time left to retry)"
+        ],
+        "resolved_date_ranges": [],
+        "run_id": "run_20261203T084211_3d0319",
+        "comparisons": []
+      },
+      "status": "error",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T084211_3d0319",
+      "latency_ms": 119741.7,
+      "input_tokens": 777,
+      "output_tokens": 56,
+      "total_tokens": 833,
+      "model_calls": 3,
+      "tool_calls": 0,
+      "http_requests": 0,
+      "retries": 1,
+      "estimated_cost_usd": 0.000278
+    },
+    {
+      "case_id": "X17",
+      "category": "Explicit start and end",
+      "input": "Count merged PRs in fastapi/fastapi with start date 2025-11-30 and end date 2025-11-01.",
+      "repositories": [],
+      "expected": {
+        "check": "date_order",
+        "allowed_statuses": [
+          "error",
+          "needs_clarification"
+        ],
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 34,
+            "start_date": "2025-11-01",
+            "end_date": "2025-11-30",
+            "state": null,
+            "label": null
+          }
+        ],
+        "notes": [
+          "Directional start/end given in reverse. Acceptable: ask for clarification or reject, or answer for the normalised range while explicitly telling the user that the dates were swapped."
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-11-01..2025-11-30"
+        ],
+        "evidence": {
+          "search_total": 34,
+          "enumerated": 34,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            5624,
+            13786,
+            14033,
+            14208,
+            14213,
+            14217,
+            14228,
+            14260,
+            14262,
+            14273,
+            14274,
+            14276,
+            14277,
+            14279,
+            14280,
+            14282,
+            14287,
+            14289,
+            14301,
+            14317,
+            14331,
+            14349,
+            14359,
+            14369,
+            14372,
+            14375,
+            14381,
+            14387,
+            14397,
+            14398,
+            14403,
+            14415,
+            14418,
+            14419
+          ]
+        },
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:04:03+00:00"
+      },
+      "actual": {
+        "status": "needs_clarification",
+        "answer": "The requested date range is invalid because the start date (2025-11-30) is later than the end date (2025-11-01). Please provide a valid date range (e.g., 2025-11-01 to 2025-11-30) so I can count the merged pull requests for you.",
+        "facts": [],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [],
+        "limitations": [
+          "Invalid date range provided: start date occurs after end date."
+        ],
+        "resolved_date_ranges": [],
+        "run_id": "run_20261203T084420_53c06c",
+        "comparisons": []
+      },
+      "status": "needs_clarification",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T084420_53c06c",
+      "latency_ms": 9116.3,
+      "input_tokens": 4097,
+      "output_tokens": 300,
+      "total_tokens": 4397,
+      "model_calls": 3,
+      "tool_calls": 0,
+      "http_requests": 0,
+      "retries": 0,
+      "estimated_cost_usd": 0.001474
+    },
+    {
+      "case_id": "X18",
+      "category": "Relative date",
+      "input": "How many PRs were merged into fastapi/fastapi last month?",
+      "repositories": [],
+      "expected": {
+        "check": "count",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 95,
+            "start_date": "2026-11-01",
+            "end_date": "2026-11-30",
+            "state": null,
+            "label": null
+          }
+        ],
+        "notes": [
+          "valid only while the run date is in December 2026 (UTC)"
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2026-11-01..2026-11-30"
+        ],
+        "evidence": {
+          "search_total": 95,
+          "enumerated": 95,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            14490,
+            16526,
+            16637,
+            16644,
+            16645,
+            16647,
+            16648,
+            16649,
+            16650,
+            16651,
+            16652,
+            16653,
+            16654,
+            16655,
+            16656,
+            16658,
+            16659,
+            16660,
+            16679,
+            16683,
+            16684,
+            16685,
+            16693,
+            16694,
+            16695,
+            16696,
+            16697,
+            16698,
+            16699,
+            16700,
+            16701,
+            16705,
+            16706,
+            16707,
+            16708,
+            16709,
+            16710,
+            16711,
+            16712,
+            16713,
+            16714,
+            16715,
+            16716,
+            16717,
+            16718,
+            16719,
+            16722,
+            16724,
+            16727,
+            16728,
+            16729,
+            16730,
+            16731,
+            16734,
+            16735,
+            16736,
+            16737,
+            16738,
+            16739,
+            16740,
+            16743,
+            16746,
+            16747,
+            16750,
+            16751,
+            16752,
+            16753,
+            16754,
+            16755,
+            16756,
+            16757,
+            16758,
+            16759,
+            16760,
+            16761,
+            16762,
+            16763,
+            16764,
+            16765,
+            16766,
+            16767,
+            16768,
+            16769,
+            16770,
+            16771,
+            16772,
+            16773,
+            16775,
+            16776,
+            16779,
+            16780,
+            16781,
+            16782,
+            16784,
+            16785
+          ]
+        },
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T08:04:09+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "In November 2026 (the period from 2026-11-01 to 2026-11-30), 95 pull requests were merged into the fastapi/fastapi repository.",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 95,
+            "start_date": "2026-11-01",
+            "end_date": "2026-11-30",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "GitHub search results",
+            "url": "https://github.com/search?q=repo%3Afastapi%2Ffastapi+is%3Apr+is%3Amerged+merged%3A2026-11-01..2026-11-30&type=pullrequests"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2026-11-01..2026-11-30 (merged date)"
+        ],
+        "run_id": "run_20261203T084440_345bc5",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "pass",
+      "reason": "",
+      "run_id": "run_20261203T084440_345bc5",
+      "latency_ms": 99540.9,
+      "input_tokens": 6747,
+      "output_tokens": 500,
+      "total_tokens": 7247,
+      "model_calls": 5,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 1,
+      "estimated_cost_usd": 0.002437
+    }
+  ]
+}

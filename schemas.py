@@ -55,6 +55,10 @@ class SearchMergedPRsInput(StrictInput):
         description="'count' returns GitHub's total only; 'list' also returns PR records.")
     limit: int = Field(default=10, ge=1, le=50,
                        description="Maximum PR records returned in list mode (1-50).")
+    all_requested: bool = Field(
+        default=False,
+        description="List mode: true when the user asked for ALL/every matching record (not a specific number). "
+                    "If more records exist than can be returned, the list is then reported as incomplete.")
     order: Literal["merged_asc", "merged_desc"] = Field(
         default="merged_asc",
         description="List mode ordering by actual merge time: 'merged_asc' = earliest merged first, "
@@ -78,6 +82,10 @@ class SearchIssuesInput(StrictInput):
     direction: Literal["asc", "desc"] = Field(default="desc", description="Sort direction.")
     mode: Literal["count", "list"] = Field(description="'count' returns the total only; 'list' also returns issues.")
     limit: int = Field(default=10, ge=1, le=50, description="Maximum issues returned in list mode (1-50).")
+    all_requested: bool = Field(
+        default=False,
+        description="List mode: true when the user asked for ALL/every matching record (not a specific number). "
+                    "If more records exist than can be returned, the list is then reported as incomplete.")
 
 
     @field_validator("label")

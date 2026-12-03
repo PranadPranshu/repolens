@@ -34,7 +34,122 @@
           "Count verified by verify_cases.py (extended case X16, same query)."
         ]
       }
+    },
+    "15": {
+      "decided_at": "2026-12-03",
+      "reason": "The original partial_ranking criterion required the ranking to be labelled partial whenever more than 1,000 PRs match, because Phase 1 could not retrieve more than one search's 1,000 results. That encodes a limitation of the implementation rather than the user's need. Corrected: a ranking computed from the whole population that matches the verified per-day enumeration exactly is also correct; otherwise the original partial_ranking rules apply unchanged. Phase 1's labelled-partial answer still passes under the corrected criterion.",
+      "expected": {
+        "check": "exact_or_labelled_partial_ranking",
+        "repository": "microsoft/vscode",
+        "start_date": "2025-10-01",
+        "end_date": "2025-10-31",
+        "top_k": 5,
+        "search_total": 1024,
+        "exceeds_search_cap": true,
+        "expected_top": [
+          {
+            "author": "mjbvz",
+            "merged_pr_count": 111
+          },
+          {
+            "author": "bpasero",
+            "merged_pr_count": 106
+          },
+          {
+            "author": "lszomoru",
+            "merged_pr_count": 80
+          },
+          {
+            "author": "Tyriar",
+            "merged_pr_count": 66
+          },
+          {
+            "author": "meganrogge",
+            "merged_pr_count": 44
+          }
+        ],
+        "next_ranks": [
+          {
+            "author": "sandy081",
+            "merged_pr_count": 44
+          },
+          {
+            "author": "Copilot",
+            "merged_pr_count": 43
+          },
+          {
+            "author": "aeschli",
+            "merged_pr_count": 34
+          }
+        ],
+        "population": 1024,
+        "source_queries": [
+          "repo:microsoft/vscode is:pr is:merged merged:2025-10-01..2025-10-31 (per-day paginated searches)"
+        ],
+        "notes": [],
+        "evidence": {
+          "search_total": 1024,
+          "method": "per-day paginated searches"
+        },
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T03:21:09+00:00"
+      }
     }
   },
-  "extended": {}
+  "extended": {
+    "X04": {
+      "decided_at": "2026-12-03",
+      "reason": "The original partial_ranking criterion required the ranking to be labelled partial whenever more than 1,000 PRs match, because Phase 1 could not retrieve more than one search's 1,000 results. That encodes a limitation of the implementation rather than the user's need. Corrected: a ranking computed from the whole population that matches the verified per-day enumeration exactly is also correct; otherwise the original partial_ranking rules apply unchanged. Phase 1's labelled-partial answer still passes under the corrected criterion.",
+      "expected": {
+        "check": "exact_or_labelled_partial_ranking",
+        "repository": "microsoft/vscode",
+        "start_date": "2026-01-01",
+        "end_date": "2026-01-31",
+        "top_k": 3,
+        "search_total": 1394,
+        "exceeds_search_cap": true,
+        "expected_top": [
+          {
+            "author": "bpasero",
+            "merged_pr_count": 138
+          },
+          {
+            "author": "Copilot",
+            "merged_pr_count": 96
+          },
+          {
+            "author": "sandy081",
+            "merged_pr_count": 84
+          }
+        ],
+        "next_ranks": [
+          {
+            "author": "lszomoru",
+            "merged_pr_count": 79
+          },
+          {
+            "author": "Tyriar",
+            "merged_pr_count": 73
+          },
+          {
+            "author": "meganrogge",
+            "merged_pr_count": 72
+          }
+        ],
+        "population": 1394,
+        "source_queries": [
+          "repo:microsoft/vscode is:pr is:merged merged:2026-01-01..2026-01-31 (per-day paginated searches)"
+        ],
+        "notes": [],
+        "evidence": {
+          "search_total": 1394,
+          "method": "per-day paginated searches"
+        },
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T06:52:27+00:00"
+      }
+    }
+  }
 }

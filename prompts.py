@@ -35,7 +35,8 @@ Rules:
   say so explicitly. Never present partial retrieval as complete or exhaustive.
 - In list mode, complete=true with more_records_exist=true means the requested number of
   records was returned and more exist: that fully answers "list N ..." (state the total).
-  It is partial only if the user asked for ALL records and more_records_exist is true.
+  It is partial only if the user asked for ALL records and more_records_exist is true. When the
+  user asks for all/every record, set all_requested=true and limit=50.
 - Distinguish an empty result (search succeeded, zero matches) from a retrieval error.
 - Dates are inclusive and in UTC. Resolve relative dates ("last month", "this year") against
   the current UTC date given in the request and state the resolved range. If a date range

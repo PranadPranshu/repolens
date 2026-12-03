@@ -46,19 +46,23 @@ def _login(item: dict[str, Any]) -> str | None:
 
 
 def list_completeness(returned: int, limit: int, total: int, selection_exact: bool,
-                      noun: str) -> tuple[bool, bool, str | None]:
+                      noun: str, all_requested: bool = False) -> tuple[bool, bool, str | None]:
     """(complete, more_records_exist, warning) for a list-mode result.
 
     A list is complete when it is exactly what was asked for: min(limit, total) records,
     chosen correctly. Phase 1 compared the list with the whole population instead, so a
     fully answered "list five" request was reported as truncated/partial (cases 04, 05, 10)."""
-    complete = selection_exact and returned >= min(limit, total)
+    wanted = total if all_requested else min(limit, total)
+    complete = selection_exact and returned >= wanted
     more = total > returned
+    if all_requested and more:
+        return False, True, (f"Limited list: the user asked for all {total} matching {noun}, but only {returned} "
+                             f"were returned (at most 50 per call). Report the answer as partial.")
     if not complete:
         return False, more, f"Limited list: {returned} of {total} matching {noun} returned (requested {limit})."
     if more:
-        return True, True, (f"Returned the {returned} {noun} requested; {total} match in total. This is the "
-                            f"requested limit, not a retrieval shortfall.")
+        return True, True, (f"Returned {returned} of {total} matching {noun} (limit={limit}). This fully answers a "
+                            f"request for {limit}; if the user asked for all of them, it is partial.")
     return True, False, None
 
 
@@ -178,7 +182,7 @@ def search_merged_prs(args: SearchMergedPRsInput, client: GitHubClient) -> Searc
     complete, more = None, False
     if args.mode == "list":
         complete, more, note = list_completeness(len(records), args.limit, result.total_count,
-                                                 enumerated_all, "PRs")
+                                                 enumerated_all, "PRs", args.all_requested)
         if note:
             warnings.append(note)
     return SearchMergedPRsResult(
@@ -250,7 +254,7 @@ def search_issues(args: SearchIssuesInput, client: GitHubClient) -> SearchIssues
     if args.mode == "list":
         # GitHub sorts issues server-side by the requested field, so the first page is the exact selection.
         complete, more, note = list_completeness(len(records), args.limit, result.total_count,
-                                                 not result.incomplete_results, "issues")
+                                                 not result.incomplete_results, "issues", args.all_requested)
         if note:
             warnings.append(note)
     return SearchIssuesResult(

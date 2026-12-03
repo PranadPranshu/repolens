@@ -44,3 +44,17 @@ def test_shortfall_is_still_reported_as_incomplete(settings, ctx):
                               client_for(settings, ctx, simple_github([page])))
     assert out.complete is False
     assert any(w.startswith("Limited list") for w in out.warnings)
+
+
+def test_list_all_with_more_records_than_returned_is_incomplete(settings, ctx):
+    """Regression (Phase 2 evaluation, case 16, run_20261203T081642_4e9ca2): asked to list ALL 128
+    PRs, the agent requested 10 and the run ended 'success' because a list of the requested
+    size was reported complete. With all_requested=true the tool reports the shortfall itself."""
+    from fakes import SearchSimulator, dated_pr
+    sim = SearchSimulator([dated_pr(i, "2025-09-01T00:00:00Z", f"2025-10-0{1 + i % 3}T10:00:00Z") for i in range(1, 129)])
+    client = GitHubClient(settings, ctx, transport=sim.github().transport(), sleep=lambda s: None)
+    out = tools.search_merged_prs(SearchMergedPRsInput(
+        repository="octo/repo", start_date="2025-10-01", end_date="2025-10-03", mode="list", limit=50,
+        all_requested=True), client)
+    assert len(out.records) == 50 and out.complete is False and out.more_records_exist
+    assert any("asked for all 128" in w for w in out.warnings)

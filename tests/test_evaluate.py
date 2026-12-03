@@ -143,3 +143,17 @@ def test_clarification_needs_no_retrieval_for_date_order():
     exp = {**COUNT_EXPECTED, "check": "date_order", "allowed_statuses": ["error", "needs_clarification"]}
     no_tools = [r for r in LOG if r["event"] != "tool_call_completed"]
     assert score_case({"id": "X17"}, exp, result(status="needs_clarification"), no_tools, {})[0] == "pass"
+
+
+def test_exact_or_labelled_partial_ranking():
+    exp = {"status": "verified", "check": "exact_or_labelled_partial_ranking", "repository": "octo/repo",
+           "expected_top": [{"author": "a", "merged_pr_count": 5}, {"author": "b", "merged_pr_count": 3}],
+           "next_ranks": [{"author": "c", "merged_pr_count": 2}]}
+    rank = lambda i, a, n, partial: {"repository": "octo/repo", "rank": i, "author": a, "merged_pr_count": n, "partial": partial}
+    exact = result(author_rankings=[rank(1, "a", 5, False), rank(2, "b", 3, False)])
+    wrong = result(author_rankings=[rank(1, "a", 5, False), rank(2, "c", 2, False)])
+    labelled = result(status="partial", limitations=["1,000 of 1,024"],
+                      author_rankings=[rank(1, "a", 4, True), rank(2, "c", 2, True)])
+    assert score_case({"id": "15"}, exp, exact, LOG, {})[0] == "pass"
+    assert score_case({"id": "15"}, exp, wrong, LOG, {})[0] == "fail"
+    assert score_case({"id": "15"}, exp, labelled, LOG, {})[0] == "pass"

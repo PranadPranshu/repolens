@@ -184,6 +184,20 @@ def score_case(case: dict, expected: dict | None, result: dict, records: list[di
             if r["author"] in truth and r["merged_pr_count"] > truth[r["author"]]:
                 fails.append(f"{r['author']}: reported {r['merged_pr_count']} > verified total {truth[r['author']]}")
 
+    elif check == "exact_or_labelled_partial_ranking":
+        # Corrected criterion for populations above the 1,000-result search cap (case 15, X04):
+        # an exact ranking over the whole population is correct; otherwise the partial_ranking
+        # rules apply (labelled partial, disclosed, no count above the verified total).
+        ranks = sorted((r for r in result.get("author_rankings", []) if _norm(r["repository"]) == _norm(expected["repository"])),
+                       key=lambda r: r["rank"])
+        if ranks and not any(r.get("partial") for r in ranks) and status == "success":
+            want = [(e["author"], e["merged_pr_count"]) for e in expected["expected_top"]]
+            got = [(r["author"], r["merged_pr_count"]) for r in ranks[: len(want)]]
+            if [(_norm(a), c) for a, c in got] != [(_norm(a), c) for a, c in want]:
+                fails.append(f"ranking presented as exact but differs from verified {want}: got {got}")
+        else:
+            return score_case(case, {**expected, "check": "partial_ranking"}, result, records, manual)
+
     elif check == "error":
         if status not in expected["allowed_statuses"]:
             fails.append(f"status {status} not in {expected['allowed_statuses']}")

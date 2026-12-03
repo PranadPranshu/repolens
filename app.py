@@ -296,14 +296,34 @@ def dashboard_tab() -> None:
             st.markdown(f"**Reason:** {c['reason']}")
             st.json({"expected": c["expected"], "actual": c["actual"]})
 
-    p1, p2 = load_results("phase1"), load_results("phase2")
-    if p1 and p2:
-        st.subheader("Phase 1 vs Phase 2 (latest results)")
-        a, b = json.loads(p1[0].read_text())["summary"], json.loads(p2[0].read_text())["summary"]
-        keys = ["evaluated", "passed", "failed", "unverified", "task_success_rate", "avg_latency_ms",
-                "median_latency_ms", "avg_total_tokens", "avg_tool_calls", "avg_http_requests", "total_estimated_cost_usd"]
-        st.dataframe([{"metric": k, "phase1": a.get(k), "phase2": b.get(k)} for k in keys],
-                     use_container_width=True, hide_index=True)
+    compare_tab(phase)
+
+
+def compare_tab(phase: str) -> None:
+    """Phase 1 vs Phase 2 for the same suite. Pick the files to compare: an original results file,
+    a *_rescored copy (current rules) or a *_corrected copy (corrected criteria)."""
+    prefix = "extended/" if phase.startswith("extended") else ""
+    p1, p2 = load_results(prefix + "phase1"), load_results(prefix + "phase2")
+    if not (p1 and p2):
+        return
+    st.subheader(f"Phase 1 vs Phase 2 ({'exploratory' if prefix else 'baseline'} suite)")
+    st.caption("Compare like with like: original vs original, or *_corrected vs *_corrected "
+               "(same corrected criteria, see evaluation/criteria_corrections.json).")
+    c1, c2 = st.columns(2)
+    f1 = c1.selectbox("Phase 1 file", p1, format_func=lambda p: p.name, key=f"cmp1_{prefix}")
+    f2 = c2.selectbox("Phase 2 file", p2, format_func=lambda p: p.name, key=f"cmp2_{prefix}")
+    r1, r2 = json.loads(f1.read_text()), json.loads(f2.read_text())
+    a, b = r1["summary"], r2["summary"]
+    keys = ["evaluated", "passed", "failed", "unverified", "task_success_rate", "avg_latency_ms",
+            "median_latency_ms", "avg_total_tokens", "total_tokens", "avg_tool_calls", "avg_http_requests",
+            "total_http_requests", "total_retries", "total_estimated_cost_usd"]
+    st.dataframe([{"metric": k, "phase1": a.get(k), "phase2": b.get(k)} for k in keys],
+                 use_container_width=True, hide_index=True)
+    v2 = {c["case_id"]: c for c in r2["cases"]}
+    st.dataframe([{"case": c["case_id"], "phase1": c["verdict"], "phase2": v2.get(c["case_id"], {}).get("verdict"),
+                   "phase1 status": c["status"], "phase2 status": v2.get(c["case_id"], {}).get("status"),
+                   "phase1 run": c["run_id"], "phase2 run": v2.get(c["case_id"], {}).get("run_id")}
+                  for c in r1["cases"]], use_container_width=True, hide_index=True)
 
 
 st.title("RepoLens — observable GitHub intelligence agent")

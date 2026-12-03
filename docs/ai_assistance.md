@@ -2,7 +2,7 @@
 
 ## Where a coding assistant was used
 
-Claude Code (Anthropic's CLI coding agent) implemented Phase 1 from the written specification on 2026-12-03:
+Claude Code (Anthropic's CLI coding agent) implemented Phase 1 from the written specification on 2026-12-03, and the Phase 2 investigation, fixes, feature, evaluation and documentation on the same day:
 - The repository layout and all modules.
 - The tests.
 - The evaluation cases, `verify_cases.py` and `evaluate.py`.
@@ -23,6 +23,9 @@ It also ran the commands recorded in `development_journal.md`: Python installati
 | Run start times were shown in UTC without saying so | The author noticed the times did not match their clock | Times are shown in local time with the zone named |
 | The new exploratory `date_order` scoring check failed X17, where the agent correctly asked for clarification, because it kept the generic "needs a tool call" rule | Reading the X17 log after the exploratory run: the agent's answer was right | Rule fixed, test added, saved answers re-scored into a separate file; the original results file was kept |
 | First version of `evaluate.py --rescore` crashed: `--phase` was still required, and `Path.relative_to` failed on a relative path | Running it | Fixed before any results were relied on |
+| While rewriting two tests for adaptive retrieval, a text-slicing edit also deleted two unrelated tests in `tests/test_tools.py` (`test_canonical_repository_name_used_in_query`, `test_zero_results_are_reported_as_successful_empty_search`) | The test count dropped from 105 to 103 | Both tests restored from git; count back to 105 |
+| An adaptive-retrieval test expected 15 HTTP requests for 1,395 PRs; the correct number is 16 (1 inspection page + 8 + 7 pages) | The test failed; a debug run showed the code was right and the expectation wrong | Test corrected, with the arithmetic in a comment |
+| The extended X04 and baseline case 15 criteria (`partial_ranking`) required a 'partial' label whenever more than 1,000 PRs match, so an exact ranking from the new feature would score as a failure | The first live Phase 2 run of X04 returned the verified ranking but was scored 'fail' | Corrected criterion (`exact_or_labelled_partial_ranking`) recorded with its reason in `criteria_corrections.json`, applied to Phase 1 and Phase 2 alike; original criteria and scores kept |
 | Repository validators were first written as `field_validator(...)(classmethod(lambda ...))`, which is valid but hard to read | The assistant's own review | Replaced with an `Annotated[str, AfterValidator(...)]` type |
 
 ## Assistant claims that are unverified

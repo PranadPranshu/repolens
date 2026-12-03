@@ -26,7 +26,8 @@ AgentResult (status, answer, facts, listed_items, author_rankings, comparisons,
 |---|---|
 | `agent.py` | Run lifecycle, tool dispatch, budgets, finalisation, guards, terminal events |
 | `model.py` | Gemini calls, timeouts, retries, token accounting, tool declarations |
-| `tools.py` | The four tools and `TOOL_REGISTRY`; query construction, aggregation, sorting |
+| `tools.py` | The four tools and `TOOL_REGISTRY`; query construction, aggregation, merge-time selection (Phase 2), list completeness |
+| `retrieval.py` | Phase 2: adaptive merge-date splitting. Retrieves every merged PR in a range, splitting it when GitHub's 1,000-result cap requires (sequential, budget-aware) |
 | `github_client.py` | HTTPX client: auth, timeouts, retries, rate limits, pagination, URL safety, public-repo check |
 | `schemas.py` | Pydantic contracts for tool inputs/outputs and the final answer |
 | `logger.py` | JSONL writer, redaction, `RunContext` (budgets, counters, span nesting) |

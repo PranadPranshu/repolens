@@ -31,7 +31,9 @@ Other commands:
 ```bash
 python -m pytest -q                 # offline unit/integration tests (mocked GitHub and Gemini; no API cost)
 python verify_cases.py              # independently re-derive ground truth from GitHub -> evaluation/expected_results.json
-python evaluate.py --phase phase1   # run the live agent on all cases, score, save JSON+CSV results
+python evaluate.py --phase phase2   # run the live agent on all 22 cases, score, save JSON+CSV results
+python verify_cases.py --suite extended && python evaluate.py --phase phase2 --suite extended   # 18 exploratory cases
+python evaluate.py --rescore evaluation/results/phase1/eval_20261203T032117Z.json --corrected       # re-score saved answers, no API calls
 ```
 
 `verify_cases.py` should be run shortly before `evaluate.py`, because some cases (open issues) use data that changes.
@@ -39,7 +41,7 @@ python evaluate.py --phase phase1   # run the live agent on all cases, score, sa
 ## Supported questions
 
 - Repository metadata (description, primary language, stars, forks, archived).
-- Count or list PRs **merged** in a date range (merge date, not creation/close date).
+- Count or list PRs **merged** in a date range (merge date, not creation/close date), including the first/most recently merged.
 - Summarise the themes of retrieved PR titles.
 - Count or list issues by state, exact label and creation date; oldest/newest issues.
 - Most active merged-PR authors in a date range (merged PRs authored, not commits).
@@ -70,6 +72,7 @@ All settings live in `.env` (see `.env.example`):
 | `GEMINI_MODEL` | Gemini model id with function calling. Default and recommended: `gemini-3.1-flash-lite` (free tier, cheapest Gemini model available to new API users as of 2026-12-03, thinking level "minimal" by default). |
 | `GITHUB_TOKEN` | Optional. Without it GitHub allows 60 requests/hour and 10 searches/minute. If you use one, create a **fine-grained token with "Public repositories (read-only)" access and no other permissions**. RepoLens refuses non-public repositories regardless of token scope. |
 | `MAX_AGENT_STEPS`, `MAX_TOOL_CALLS`, `MAX_HTTP_REQUESTS`, `MAX_PAGES_PER_SEARCH`, `MAX_RUN_SECONDS` | Execution budgets. |
+| `MAX_SPLIT_DEPTH` | Adaptive retrieval: how many times a merge-date range may be halved (default 8). |
 | `REQUEST_TIMEOUT_SECONDS`, `MAX_RETRIES` | Per-request timeout and bounded retries (GitHub and Gemini). |
 | `INPUT_PRICE_PER_MILLION`, `OUTPUT_PRICE_PER_MILLION` | USD prices for cost estimates. If empty, cost is reported as unknown. Check https://ai.google.dev/gemini-api/docs/pricing for your model and tier (thinking tokens are billed as output). |
 | `REPOLENS_PHASE` | `phase1` or `phase2`: selects the log/results directory. |
@@ -87,10 +90,14 @@ All settings live in `.env` (see `.env.example`):
 - `evaluation/results/<phase>/eval_<timestamp>.{json,csv}`: per-case verdict (pass/fail/unverified), reason, run id, latency, tokens, tool calls, HTTP requests, retries and cost.
 - Unverified cases (no reliable ground truth, or a theme summary awaiting manual review in `evaluation/manual_reviews.json`) are never counted as successes.
 
-## Reproducing Phase 1 and Phase 2
+## Phase 1 and Phase 2
 
-- Phase 1: `python verify_cases.py && python evaluate.py --phase phase1`. Logs go to `logs/phase1/`, results to `evaluation/results/phase1/`. The baseline is tagged `phase1-baseline`.
-- Phase 2 (after Phase 1 evidence has been reviewed): `REPOLENS_PHASE=phase2` for the UI, or `python evaluate.py --phase phase2`. Phase 2 uses separate directories and never overwrites Phase 1 evidence.
+- **Phase 1** is tagged `phase1-baseline`. Its logs are in `logs/phase1/` and its results in `evaluation/results/phase1/`.
+- **Phase 2** is tagged `phase2-improved`. Its logs are in `logs/phase2/` and its results in `evaluation/results/phase2/`. Exploratory runs are in `logs/extended/<phase>/` and `evaluation/results/extended/<phase>/`. Phase 2 never overwrites Phase 1 evidence.
+  - **Bug fix:** "first/last merged" PR lists were chosen by creation date. See [docs/debugging.md](docs/debugging.md).
+  - **Bug fix:** a correct list of N items was labelled partial. See [docs/debugging.md](docs/debugging.md).
+  - **Feature:** adaptive merge-date splitting, so rankings go beyond GitHub's 1,000-result search cap. See [docs/improvements.md](docs/improvements.md).
+- **Evidence index for the submission:** [docs/submission_evidence.md](docs/submission_evidence.md).
 
 ## Privacy and data flow
 
@@ -104,8 +111,9 @@ Retrieved titles are treated as untrusted data (possible prompt injection): they
 
 ## Limitations
 
-- GitHub search returns at most 1,000 records per query, so author rankings above that size are labelled **partial**.
+- GitHub search returns at most 1,000 records per query. RepoLens splits larger merge-date ranges into smaller ones (adaptive retrieval). Rankings are still labelled **partial** in three cases: the HTTP budget (30 requests) runs out, which happens for roughly three months or more of a very busy repository; more than 1,000 PRs were merged on one day; or a request fails mid-way.
 - `api_total_count` is GitHub's search-index count. It can lag slightly behind the live state and is flagged unreliable if GitHub reports `incomplete_results`.
-- Merged-PR listings are ordered by PR creation date (oldest first, GitHub server-side). They are limited to 50 records and say so.
+- Merged-PR listings are ordered by actual merge time in Python (earliest or most recently merged first), over the whole matching population, and return at most 50 records. This costs one request per 100 matching PRs.
 - Bots (e.g. `dependabot[bot]`) are counted as authors and flagged with `is_bot`.
-- Each search tool call re-checks repository visibility, which costs one extra GitHub request.
+- Each search tool call re-checks repository visibility, which costs one extra GitHub request. The model also sometimes calls `get_repository` first, which is redundant.
+- Retrieval is sequential (one GitHub request at a time); see docs/improvements.md §4.

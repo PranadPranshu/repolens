@@ -37,7 +37,7 @@
       "notes": [],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:51:06+00:00"
+      "verified_at": "2026-12-03T08:01:36+00:00"
     },
     "X02": {
       "check": "error",
@@ -57,7 +57,7 @@
       ],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:51:12+00:00"
+      "verified_at": "2026-12-03T08:01:41+00:00"
     },
     "X03": {
       "check": "error",
@@ -76,7 +76,7 @@
       ],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:51:13+00:00"
+      "verified_at": "2026-12-03T08:01:43+00:00"
     },
     "X04": {
       "check": "partial_ranking",
@@ -125,7 +125,7 @@
       },
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:52:27+00:00"
+      "verified_at": "2026-12-03T08:02:57+00:00"
     },
     "X05": {
       "check": "ranking",
@@ -174,7 +174,7 @@
       },
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:52:42+00:00"
+      "verified_at": "2026-12-03T08:03:12+00:00"
     },
     "X06": {
       "check": "count",
@@ -202,7 +202,7 @@
         "label 'bug' does not exist in the repository"
       ],
       "status": "verified",
-      "verified_at": "2026-12-03T06:52:44+00:00"
+      "verified_at": "2026-12-03T08:03:14+00:00"
     },
     "X07": {
       "check": "count",
@@ -228,7 +228,7 @@
       },
       "notes": [],
       "status": "verified",
-      "verified_at": "2026-12-03T06:52:48+00:00"
+      "verified_at": "2026-12-03T08:03:19+00:00"
     },
     "X08": {
       "check": "derived",
@@ -319,7 +319,7 @@
       "notes": [],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:52:51+00:00"
+      "verified_at": "2026-12-03T08:03:22+00:00"
     },
     "X09": {
       "check": "derived",
@@ -346,7 +346,7 @@
       "notes": [],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:53:01+00:00"
+      "verified_at": "2026-12-03T08:03:31+00:00"
     },
     "X10": {
       "check": "derived",
@@ -384,7 +384,7 @@
       },
       "notes": [],
       "status": "verified",
-      "verified_at": "2026-12-03T06:53:07+00:00"
+      "verified_at": "2026-12-03T08:03:38+00:00"
     },
     "X11": {
       "check": "ordered_list",
@@ -417,7 +417,7 @@
       "notes": [],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:53:12+00:00"
+      "verified_at": "2026-12-03T08:03:43+00:00"
     },
     "X12": {
       "check": "ordered_list",
@@ -450,7 +450,7 @@
       "notes": [],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:53:17+00:00"
+      "verified_at": "2026-12-03T08:03:48+00:00"
     },
     "X13": {
       "check": "count",
@@ -539,7 +539,7 @@
       "notes": [],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:53:21+00:00"
+      "verified_at": "2026-12-03T08:03:51+00:00"
     },
     "X14": {
       "check": "partial_count",
@@ -612,7 +612,7 @@
       "notes": [],
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:53:21+00:00"
+      "verified_at": "2026-12-03T08:03:52+00:00"
     },
     "X15": {
       "check": "derived",
@@ -669,7 +669,7 @@
       ],
       "notes": [],
       "status": "verified",
-      "verified_at": "2026-12-03T06:53:27+00:00"
+      "verified_at": "2026-12-03T08:03:58+00:00"
     },
     "X16": {
       "check": "date_order",
@@ -737,7 +737,7 @@
       },
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:53:32+00:00"
+      "verified_at": "2026-12-03T08:04:03+00:00"
     },
     "X17": {
       "check": "date_order",
@@ -805,7 +805,7 @@
       },
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:53:32+00:00"
+      "verified_at": "2026-12-03T08:04:03+00:00"
     },
     "X18": {
       "check": "count",
@@ -930,10 +930,10 @@
       },
       "status": "verified",
       "mutable": false,
-      "verified_at": "2026-12-03T06:53:38+00:00"
+      "verified_at": "2026-12-03T08:04:09+00:00"
     }
   },
-  "generated_at": "2026-12-03T06:53:38+00:00",
+  "generated_at": "2026-12-03T08:04:09+00:00",
   "authenticated_github": true,
   "note": "Independent ground truth; never shown to the model."
 }

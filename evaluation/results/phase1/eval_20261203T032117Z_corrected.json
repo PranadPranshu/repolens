@@ -1973,7 +1973,7 @@
       "input": "Find the five most active merged-PR authors in microsoft/vscode during October 2025.",
       "repositories": [],
       "expected": {
-        "check": "partial_ranking",
+        "check": "exact_or_labelled_partial_ranking",
         "repository": "microsoft/vscode",
         "start_date": "2025-10-01",
         "end_date": "2025-10-31",
@@ -3238,10 +3238,11 @@
     }
   ],
   "rescored_from": "eval_20261203T032117Z.json",
-  "rescored_at": "2026-12-03T07:05:38+00:00",
+  "rescored_at": "2026-12-03T07:57:44+00:00",
   "criteria": "corrected (see evaluation/criteria_corrections.json)",
   "corrections_applied": {
-    "19": "The question says 'between 2025-11-30 and 2025-11-01'. 'Between' names an interval without fixing which date comes first, so answering for 2025-11-01..2025-11-30 is a reasonable reading, provided the resolved range is stated. The original criterion accepted only error/needs_clarification, which treated a reasonable answer as a failure. Directional wording ('from X to Y', 'start date X and end date Y') is still expected to be flagged; that is tested separately by exploratory cases X16 and X17."
+    "19": "The question says 'between 2025-11-30 and 2025-11-01'. 'Between' names an interval without fixing which date comes first, so answering for 2025-11-01..2025-11-30 is a reasonable reading, provided the resolved range is stated. The original criterion accepted only error/needs_clarification, which treated a reasonable answer as a failure. Directional wording ('from X to Y', 'start date X and end date Y') is still expected to be flagged; that is tested separately by exploratory cases X16 and X17.",
+    "15": "The original partial_ranking criterion required the ranking to be labelled partial whenever more than 1,000 PRs match, because Phase 1 could not retrieve more than one search's 1,000 results. That encodes a limitation of the implementation rather than the user's need. Corrected: a ranking computed from the whole population that matches the verified per-day enumeration exactly is also correct; otherwise the original partial_ranking rules apply unchanged. Phase 1's labelled-partial answer still passes under the corrected criterion."
   },
   "verdict_changes": [
     "19: fail -> pass"
