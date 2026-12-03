@@ -14,29 +14,48 @@ The outcome is considered successful when:
 
 ## Run it (three commands)
 
-Requires Python 3.11+ and a Gemini API key. A GitHub token is optional.
+**Prerequisites**
+- **Python 3.11 or newer.** Check with `python3 --version`. macOS ships 3.9, so install a newer version first: `brew install python@3.12`, then use `python3.12` in command 1.
+- **A Gemini API key.** It is free to create at <https://aistudio.google.com/apikey>.
+- **Optional: a GitHub token.** Create a fine-grained token with **"Public repositories (read-only)"** access only, at <https://github.com/settings/personal-access-tokens/new>. Without one, GitHub allows 60 requests per hour and 10 searches per minute.
+
+From the repository folder (macOS/Linux):
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt
-cp .env.example .env && nano .env        # set GEMINI_API_KEY and GEMINI_MODEL (GITHUB_TOKEN optional)
-python -m streamlit run app.py
+python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env && nano .env
+.venv/bin/python -m streamlit run app.py
 ```
 
-1. Creates an isolated virtual environment and installs the pinned dependencies.
-2. Creates your local configuration. `.env` is git-ignored; never commit it.
-3. Starts the web UI (Ask Agent, Run Explorer, Evaluation Dashboard) at http://localhost:8501.
+1. Creates a virtual environment in `.venv/` and installs the pinned dependencies.
+2. Creates your local configuration and opens it in an editor. Paste your key after `GEMINI_API_KEY=` (and, optionally, your token after `GITHUB_TOKEN=`), then save with Ctrl+O, Enter, Ctrl+X. This step is manual; `.env` is git-ignored and must never be committed.
+3. Starts the app. Open <http://localhost:8501> if the browser does not open by itself. Stop it with Ctrl+C.
 
-Other commands:
+On Windows, use `.venv\Scripts\python` instead of `.venv/bin/python`, and `copy` instead of `cp`.
+
+## Reviewing the saved work (no API key needed)
+
+| To see | Do this |
+|---|---|
+| Saved execution traces | Run logs are git-ignored. Reviewed copies of the key runs are in `evidence/runs/`. To browse them in **Run Explorer**, first run `mkdir -p logs && cp -R evidence/runs/* logs/`, start the app, then choose a phase folder (`phase1`, `phase2`, `extended/phase1`, `extended/phase2`) and use **Inspect any step**. Run IDs are listed in [docs/submission_evidence.md](docs/submission_evidence.md). |
+| Saved evaluation results | **Evaluation Dashboard** tab, or the files in `evaluation/results/<phase>/`. "Phase 1 vs Phase 2" compares two files you choose. |
+| Original vs corrected criteria | Original results are unchanged (`eval_<time>.json`). `*_corrected.json` re-scores the same saved answers with the corrections in `evaluation/criteria_corrections.json` (case 19 and the case 15/X04 ranking rule, each with its reason). `*_rescored.json` re-scores with the current rules only. Historical Phase 1 score: 18/22. Under the corrected criteria: Phase 1 19/22, Phase 2 21/22 (case 05 awaiting manual review). |
+| The bug fix | `tools.py`: `select_by_merge_time()` and the list branch of `search_merged_prs()`. Test: `tests/test_merge_order.py`. Write-up: [docs/debugging.md](docs/debugging.md). |
+| The feature | `retrieval.py`: `collect_merged_prs()`. Tests: `tests/test_adaptive_retrieval.py`. Write-up: [docs/improvements.md](docs/improvements.md). |
+| The two versions | `git tag -n1` lists `phase1-baseline` and `phase2-improved`. `git diff phase1-baseline phase2-improved --stat` shows what changed. `git checkout phase1-baseline` runs the Phase 1 code (`git checkout master` to return). |
+| The report | [docs/submission_report.md](docs/submission_report.md). The DOCX/PDF are built by `docs/build_report.py`, whose tools are not app dependencies. |
+
+## Tests and evaluations
 
 ```bash
-python -m pytest -q                 # offline unit/integration tests (mocked GitHub and Gemini; no API cost)
-python verify_cases.py              # independently re-derive ground truth from GitHub -> evaluation/expected_results.json
-python evaluate.py --phase phase2   # run the live agent on all 22 cases, score, save JSON+CSV results
-python verify_cases.py --suite extended && python evaluate.py --phase phase2 --suite extended   # 18 exploratory cases
-python evaluate.py --rescore evaluation/results/phase1/eval_20261203T032117Z.json --corrected       # re-score saved answers, no API calls
+.venv/bin/python -m pytest -q                       # 125 offline tests (mocked GitHub and Gemini; no API cost)
+.venv/bin/python verify_cases.py                    # re-derive ground truth from GitHub -> evaluation/expected_results.json
+.venv/bin/python evaluate.py --phase phase2         # live agent on the 22 baseline cases (Gemini key needed)
+.venv/bin/python verify_cases.py --suite extended && .venv/bin/python evaluate.py --phase phase2 --suite extended
+.venv/bin/python evaluate.py --rescore evaluation/results/phase1/eval_20261203T032117Z.json --corrected   # no API calls
 ```
 
-`verify_cases.py` should be run shortly before `evaluate.py`, because some cases (open issues) use data that changes.
+Run `verify_cases.py` shortly before `evaluate.py`, because some cases (open issues) use data that changes. A live run takes about 10–20 minutes and is subject to the Gemini free tier's rate limits.
 
 ## Supported questions
 
@@ -97,6 +116,8 @@ All settings live in `.env` (see `.env.example`):
   - **Bug fix:** "first/last merged" PR lists were chosen by creation date. See [docs/debugging.md](docs/debugging.md).
   - **Bug fix:** a correct list of N items was labelled partial. See [docs/debugging.md](docs/debugging.md).
   - **Feature:** adaptive merge-date splitting, so rankings go beyond GitHub's 1,000-result search cap. See [docs/improvements.md](docs/improvements.md).
+  - **Regression fix:** "list all" is now distinguished from "list N" (`all_requested`).
+  - **Runs are filed by the version of the code that produced them.** See the development journal.
 - **Evidence index for the submission:** [docs/submission_evidence.md](docs/submission_evidence.md).
 
 ## Privacy and data flow
@@ -117,3 +138,6 @@ Retrieved titles are treated as untrusted data (possible prompt injection): they
 - Bots (e.g. `dependabot[bot]`) are counted as authors and flagged with `is_bot`.
 - Each search tool call re-checks repository visibility, which costs one extra GitHub request. The model also sometimes calls `get_repository` first, which is redundant.
 - Retrieval is sequential (one GitHub request at a time); see docs/improvements.md §4.
+- Directional reversed dates ("from 2025-11-30 to 2025-11-01") are still reordered without telling the user (exploratory case X16).
+- The model sometimes repeats identical tool calls (exploratory case X02).
+- Logged configuration and evaluation results include the absolute path of the local `logs/` folder.
