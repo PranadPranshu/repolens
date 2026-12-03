@@ -1,0 +1,6 @@
+# Bug B regression tests AFTER the fix, 2026-12-03T07:53:41Z
+tests/test_list_completeness.py::test_list_of_five_out_of_forty_prs_is_complete PASSED [ 33%]
+tests/test_list_completeness.py::test_five_oldest_issues_out_of_63_is_complete PASSED [ 66%]
+tests/test_list_completeness.py::test_shortfall_is_still_reported_as_incomplete PASSED [100%]
+============================== 3 passed in 0.15s ===============================
+105 passed in 0.82s

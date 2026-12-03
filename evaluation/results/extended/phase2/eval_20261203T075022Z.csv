@@ -1,0 +1,3 @@
+case_id,category,input,status,verdict,reason,run_id,latency_ms,input_tokens,output_tokens,total_tokens,model_calls,tool_calls,http_requests,retries,estimated_cost_usd
+X11,Most recently merged,List the three most recently merged PRs in fastapi/fastapi during October 2025.,partial,fail,status partial != success,run_20261203T075022_abc28d,9032.9,7158,1071,8229,4,1,2,0,0.003396
+X12,Earliest merged,"List the first three PRs merged into pydantic/pydantic in October 2025, in the order they were merged.",partial,fail,status partial != success,run_20261203T075039_a29563,18062.4,7284,1093,8377,4,1,2,0,0.003461

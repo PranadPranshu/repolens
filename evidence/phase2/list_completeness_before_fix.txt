@@ -1,0 +1,9 @@
+# Bug B regression tests against the code BEFORE the fix (commit 64b7809), 2026-12-03T07:53:32Z
+E       AssertionError: five of five requested records were returned
+E       assert False is True
+E        +  where False = SearchMergedPRsResult(repository='octo/repo', search_query='repo:octo/repo is:pr is:merged merged:2025-10-01..2025-10-...(number=5, title='PR 5', author='alice', merged_at='2025-10-05T10:00:00Z', url='https://github.com/octo/repo/pull/5')]).complete
+E       AssertionError: assert False is True
+E        +  where False = SearchIssuesResult(repository='octo/repo', search_query='repo:octo/repo is:issue is:open', api_total_count=63, total_c...4-01-01T00:00:00Z', updated_at='2024-02-01T00:00:00Z', labels=['bug'], url='https://github.com/octo/repo/issues/815')]).complete
+FAILED tests/test_list_completeness.py::test_list_of_five_out_of_forty_prs_is_complete
+FAILED tests/test_list_completeness.py::test_five_oldest_issues_out_of_63_is_complete
+2 failed, 1 passed in 0.22s

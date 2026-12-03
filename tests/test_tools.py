@@ -45,7 +45,7 @@ def test_count_mode_is_not_marked_truncated_or_incomplete(settings, ctx):
         repository="octo/repo", start_date="2025-10-01", end_date="2025-10-31", mode="count"), client)
     issues = tools.search_issues(SearchIssuesInput(repository="octo/repo", state="open", mode="count"), client)
     for out in (prs, issues):
-        assert out.truncated is False and out.complete is None and out.total_count_reliable
+        assert out.more_records_exist is False and out.complete is None and out.total_count_reliable
         assert not any("Limited list" in w for w in out.warnings)
 
 
@@ -58,7 +58,7 @@ def test_list_mode_retrieves_population_and_returns_limit(settings, ctx):
         repository="octo/repo", start_date="2025-10-01", end_date="2025-10-31", mode="list", limit=3),
         client_for(settings, ctx, fake))
     assert [r.number for r in out.records] == [1, 2, 3]
-    assert out.retrieved_count == 5 and out.truncated
+    assert out.retrieved_count == 5 and out.more_records_exist and out.complete
     params = search_params(fake)[0]
     assert params["sort"] == "created" and params["order"] == "asc" and params["per_page"] == "100"
 
@@ -88,7 +88,7 @@ def test_zero_results_are_reported_as_successful_empty_search(settings, ctx):
     out = tools.search_merged_prs(SearchMergedPRsInput(
         repository="octo/repo", start_date="2000-01-01", end_date="2000-01-31", mode="count"),
         client_for(settings, ctx, fake))
-    assert out.api_total_count == 0 and out.complete is None and not out.truncated
+    assert out.api_total_count == 0 and out.complete is None and not out.more_records_exist
     assert any("found no matching records" in w for w in out.warnings)
 
 

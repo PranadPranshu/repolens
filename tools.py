@@ -44,6 +44,23 @@ def _login(item: dict[str, Any]) -> str | None:
     return user.get("login")
 
 
+def list_completeness(returned: int, limit: int, total: int, selection_exact: bool,
+                      noun: str) -> tuple[bool, bool, str | None]:
+    """(complete, more_records_exist, warning) for a list-mode result.
+
+    A list is complete when it is exactly what was asked for: min(limit, total) records,
+    chosen correctly. Phase 1 compared the list with the whole population instead, so a
+    fully answered "list five" request was reported as truncated/partial (cases 04, 05, 10)."""
+    complete = selection_exact and returned >= min(limit, total)
+    more = total > returned
+    if not complete:
+        return False, more, f"Limited list: {returned} of {total} matching {noun} returned (requested {limit})."
+    if more:
+        return True, True, (f"Returned the {returned} {noun} requested; {total} match in total. This is the "
+                            f"requested limit, not a retrieval shortfall.")
+    return True, False, None
+
+
 def _common_warnings(result: SearchResult, end: date | None) -> list[str]:
     warnings = []
     if result.incomplete_results:
@@ -135,12 +152,13 @@ def search_merged_prs(args: SearchMergedPRsInput, client: GitHubClient) -> Searc
             warnings.append(f"Only {len(result.items)} of {result.total_count} matching PRs could be retrieved, "
                             f"so this may not be the true {which} selection. Report it as partial.")
     warnings += _common_warnings(result, args.end_date)
-    # complete/truncated describe a returned list; they do not apply to a count.
-    complete = (len(records) >= result.total_count and not result.incomplete_results) if args.mode == "list" else None
-    if args.mode == "list" and not enumerated_all:
-        complete = False
-    if args.mode == "list" and not complete:
-        warnings.append(f"Limited list: {len(records)} of {result.total_count} matching PRs returned.")
+    # complete/more_records_exist describe a returned list; they do not apply to a count.
+    complete, more = None, False
+    if args.mode == "list":
+        complete, more, note = list_completeness(len(records), args.limit, result.total_count,
+                                                 enumerated_all, "PRs")
+        if note:
+            warnings.append(note)
     return SearchMergedPRsResult(
         repository=repository,
         start_date=args.start_date.isoformat(),
@@ -152,7 +170,7 @@ def search_merged_prs(args: SearchMergedPRsInput, client: GitHubClient) -> Searc
         retrieved_count=len(result.items),
         pages_fetched=result.pages_fetched,
         complete=complete,
-        truncated=args.mode == "list" and len(records) < result.total_count,
+        more_records_exist=more,
         ordering=ordering,
         records=records,
         search_url=web_search_url(query, "pullrequests"),
@@ -204,10 +222,14 @@ def search_issues(args: SearchIssuesInput, client: GitHubClient) -> SearchIssues
         ]
         ordering = f"{args.sort} {args.direction} (GitHub server-side sort)"
     warnings += _common_warnings(result, args.created_end)
-    # complete/truncated describe a returned list; they do not apply to a count.
-    complete = (len(records) >= result.total_count and not result.incomplete_results) if args.mode == "list" else None
-    if args.mode == "list" and not complete:
-        warnings.append(f"Limited list: {len(records)} of {result.total_count} matching issues returned.")
+    # complete/more_records_exist describe a returned list; they do not apply to a count.
+    complete, more = None, False
+    if args.mode == "list":
+        # GitHub sorts issues server-side by the requested field, so the first page is the exact selection.
+        complete, more, note = list_completeness(len(records), args.limit, result.total_count,
+                                                 not result.incomplete_results, "issues")
+        if note:
+            warnings.append(note)
     return SearchIssuesResult(
         repository=repository,
         state=args.state,
@@ -221,7 +243,7 @@ def search_issues(args: SearchIssuesInput, client: GitHubClient) -> SearchIssues
         retrieved_count=len(result.items),
         pages_fetched=result.pages_fetched,
         complete=complete,
-        truncated=args.mode == "list" and len(records) < result.total_count,
+        more_records_exist=more,
         ordering=ordering,
         records=records,
         search_url=web_search_url(query, "issues"),

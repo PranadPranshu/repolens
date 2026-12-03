@@ -1,0 +1,273 @@
+{
+  "phase": "phase2",
+  "suite": "extended",
+  "evaluation_type": "live",
+  "started_at": "2026-12-03T07:51:03+00:00",
+  "finished_at": "2026-12-03T07:51:57+00:00",
+  "model": "gemini-3.1-flash-lite",
+  "agent_version": "phase2+64b7809",
+  "config": {
+    "gemini_api_key": true,
+    "gemini_model": "gemini-3.1-flash-lite",
+    "github_token": true,
+    "max_agent_steps": 8,
+    "max_tool_calls": 12,
+    "max_http_requests": 30,
+    "max_pages_per_search": 10,
+    "max_run_seconds": 120.0,
+    "request_timeout_seconds": 15.0,
+    "max_retries": 2,
+    "input_price_per_million": 0.25,
+    "output_price_per_million": 1.5,
+    "max_output_tokens": 8192,
+    "max_tool_result_chars": 20000,
+    "max_question_chars": 2000,
+    "phase": "phase2",
+    "log_root": "/Users/inarticulate17/Desktop/E6_assignment/repolens/logs/extended"
+  },
+  "ground_truth_generated_at": "2026-12-03T06:53:38+00:00",
+  "summary": {
+    "evaluated": 2,
+    "passed": 0,
+    "failed": 2,
+    "unverified": 0,
+    "task_success_rate": 0.0,
+    "verified_success_rate": 0.0,
+    "avg_latency_ms": 22906.0,
+    "median_latency_ms": 22906.0,
+    "avg_total_tokens": 8330.5,
+    "total_tokens": 16661,
+    "avg_tool_calls": 1,
+    "total_tool_calls": 2,
+    "avg_http_requests": 2,
+    "total_http_requests": 4,
+    "total_retries": 0,
+    "total_estimated_cost_usd": 0.006885,
+    "by_category": {
+      "Most recently merged": {
+        "pass": 0,
+        "fail": 1,
+        "unverified": 0
+      },
+      "Earliest merged": {
+        "pass": 0,
+        "fail": 1,
+        "unverified": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "X11",
+      "category": "Most recently merged",
+      "input": "List the three most recently merged PRs in fastapi/fastapi during October 2025.",
+      "repositories": [],
+      "expected": {
+        "check": "ordered_list",
+        "repository": "fastapi/fastapi",
+        "kind": "pull_request",
+        "expected_n": 3,
+        "ordered_numbers": [
+          14266,
+          14257,
+          14256
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31 (sorted by merged_at in the verifier)"
+        ],
+        "evidence": {
+          "population": 40,
+          "search_total": 40,
+          "method": "single paginated search",
+          "merged_at": {
+            "14266": "2025-10-31T18:34:30Z",
+            "14257": "2025-10-30T19:50:38Z",
+            "14256": "2025-10-30T19:35:04Z"
+          },
+          "first_by_creation_date": [
+            12942,
+            13936,
+            14036
+          ]
+        },
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T06:53:12+00:00"
+      },
+      "actual": {
+        "status": "partial",
+        "answer": "The three most recently merged PRs in fastapi/fastapi during October 2025 (2025-10-01..2025-10-31) were #14266, #14257, and #14256. There were 40 PRs merged during this period; this list is limited to the three most recent.",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 40,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 14266,
+            "title": "\ud83d\udc1b Fix security schemes in OpenAPI when added at the top level app",
+            "url": "https://github.com/fastapi/fastapi/pull/14266"
+          },
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 14257,
+            "title": "\ud83d\udcdd Update note for untranslated pages",
+            "url": "https://github.com/fastapi/fastapi/pull/14257"
+          },
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 14256,
+            "title": "\u267b\ufe0f Reduce internal cyclic recursion in dependencies, from 2 functions calling each other to 1 calling itself",
+            "url": "https://github.com/fastapi/fastapi/pull/14256"
+          }
+        ],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "Search results for merged PRs in fastapi/fastapi",
+            "url": "https://github.com/search?q=repo%3Afastapi%2Ffastapi+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          }
+        ],
+        "limitations": [
+          "The list is truncated: 3 of 40 matching PRs were returned."
+        ],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31 (merge date)"
+        ],
+        "run_id": "run_20261203T075103_f71543",
+        "comparisons": []
+      },
+      "status": "partial",
+      "verdict": "fail",
+      "reason": "status partial != success",
+      "run_id": "run_20261203T075103_f71543",
+      "latency_ms": 17755.3,
+      "input_tokens": 7183,
+      "output_tokens": 1010,
+      "total_tokens": 8193,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 0,
+      "estimated_cost_usd": 0.003311
+    },
+    {
+      "case_id": "X12",
+      "category": "Earliest merged",
+      "input": "List the first three PRs merged into pydantic/pydantic in October 2025, in the order they were merged.",
+      "repositories": [],
+      "expected": {
+        "check": "ordered_list",
+        "repository": "pydantic/pydantic",
+        "kind": "pull_request",
+        "expected_n": 3,
+        "ordered_numbers": [
+          12301,
+          12298,
+          12302
+        ],
+        "source_queries": [
+          "repo:pydantic/pydantic is:pr is:merged merged:2025-10-01..2025-10-31 (sorted by merged_at in the verifier)"
+        ],
+        "evidence": {
+          "population": 71,
+          "search_total": 71,
+          "method": "single paginated search",
+          "merged_at": {
+            "12301": "2025-10-01T12:07:47Z",
+            "12298": "2025-10-01T12:21:48Z",
+            "12302": "2025-10-01T12:53:41Z"
+          },
+          "first_by_creation_date": [
+            12001,
+            12147,
+            12179
+          ]
+        },
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T06:53:17+00:00"
+      },
+      "actual": {
+        "status": "partial",
+        "answer": "The first three pull requests merged into pydantic/pydantic in October 2025 (2025-10-01 to 2025-10-31) were: 1. Update pyright to `v1.1.405` (#12301) merged at 2025-10-01 12:07:47 UTC; 2. Document that core schemas may change between minor versions (#12298) merged at 2025-10-01 12:21:48 UTC; 3. Fix `ensure_ascii` option for `TypeAdapter` (#12302) merged at 2025-10-01 12:53:41 UTC. A total of 71 PRs were merged in this period; only the first 3 are listed here.",
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "merged_pr_count",
+            "value": 71,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12301,
+            "title": "Update pyright to `v1.1.405`",
+            "url": "https://github.com/pydantic/pydantic/pull/12301"
+          },
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12298,
+            "title": "Document that core schemas may change between minor versions",
+            "url": "https://github.com/pydantic/pydantic/pull/12298"
+          },
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12302,
+            "title": "Fix `ensure_ascii` option for `TypeAdapter`",
+            "url": "https://github.com/pydantic/pydantic/pull/12302"
+          }
+        ],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "Search results for merged pull requests",
+            "url": "https://github.com/search?q=repo%3Apydantic%2Fpydantic+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          }
+        ],
+        "limitations": [
+          "Limited list: 3 of 71 matching PRs returned."
+        ],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31 (merged PRs)"
+        ],
+        "run_id": "run_20261203T075129_33edd1",
+        "comparisons": []
+      },
+      "status": "partial",
+      "verdict": "fail",
+      "reason": "status partial != success",
+      "run_id": "run_20261203T075129_33edd1",
+      "latency_ms": 28056.8,
+      "input_tokens": 7302,
+      "output_tokens": 1166,
+      "total_tokens": 8468,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 0,
+      "estimated_cost_usd": 0.003574
+    }
+  ]
+}

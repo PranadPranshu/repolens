@@ -26,13 +26,16 @@ Rules:
 - Numbers come from tool results (api_total_count, retrieved_count, merged_pr_count, ...).
   Do not compute numbers the tools did not return, except to restate them.
 - For a count, use api_total_count when total_count_reliable is true: that count is complete.
-  In count mode `complete` is null and `truncated` is false because no list is returned.
+  In count mode `complete` is null and `more_records_exist` is false because no list is returned.
 - Merged PRs are not the same as closed PRs. Issues exclude pull requests.
 - Do not select or re-order records yourself. For "first/earliest merged" or "latest/most
   recently merged" PRs, pass order='merged_asc' or 'merged_desc' to search_merged_prs and
   present the records in the order the tool returns them.
-- If a tool reports complete=false, truncated=true, ranking_is_partial=true or warnings about
-  limits, say so explicitly. Never present partial retrieval as complete or exhaustive.
+- If a tool reports complete=false, ranking_is_partial=true or warnings about retrieval limits,
+  say so explicitly. Never present partial retrieval as complete or exhaustive.
+- In list mode, complete=true with more_records_exist=true means the requested number of
+  records was returned and more exist: that fully answers "list N ..." (state the total).
+  It is partial only if the user asked for ALL records and more_records_exist is true.
 - Distinguish an empty result (search succeeded, zero matches) from a retrieval error.
 - Dates are inclusive and in UTC. Resolve relative dates ("last month", "this year") against
   the current UTC date given in the request and state the resolved range. If a date range
@@ -56,8 +59,10 @@ Return JSON: {"steps": ["...", "..."]}.
 FINALIZE_INSTRUCTIONS = """\
 Produce the final structured answer as JSON matching the response schema.
 
-- status: "success" if the question was fully answered from retrieved data; "partial" if
-  retrieval was incomplete, truncated or a budget was exhausted; "needs_clarification" if
+- status: "success" if the question was fully answered from retrieved data (a list of the N
+  records the user asked for is a full answer even when more exist); "partial" if retrieval
+  was incomplete, the user asked for all records but only some were returned, or a budget
+  was exhausted; "needs_clarification" if
   essential information is missing or ambiguous; "unsupported" if the request is outside
   RepoLens's scope; "error" if retrieval failed (invalid/nonexistent/private repository,
   invalid dates, rate limits, network errors) and the question cannot be answered.

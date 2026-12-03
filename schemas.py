@@ -154,10 +154,12 @@ class SearchMeta(BaseModel):
     retrieved_count: int = Field(description="Distinct records actually downloaded.")
     pages_fetched: int
     complete: bool | None = Field(
-        description="List mode: True only if every matching record was returned. "
+        description="List mode: True if the list is exactly what was requested: the first `limit` "
+                    "records in the stated order (or all of them, if fewer exist). "
                     "Count mode: null (not applicable; records are not enumerated).")
-    truncated: bool = Field(
-        description="List mode: True if fewer records are returned than match. Always False in count mode.")
+    more_records_exist: bool = Field(
+        description="List mode: True if more records match than were returned (for example because of "
+                    "the requested limit). Not a retrieval failure by itself. Always False in count mode.")
     search_url: str = Field(description="Public GitHub web search URL for verification.")
     warnings: list[str] = []
 
