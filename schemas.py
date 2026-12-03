@@ -55,6 +55,10 @@ class SearchMergedPRsInput(StrictInput):
         description="'count' returns GitHub's total only; 'list' also returns PR records.")
     limit: int = Field(default=10, ge=1, le=50,
                        description="Maximum PR records returned in list mode (1-50).")
+    order: Literal["merged_asc", "merged_desc"] = Field(
+        default="merged_asc",
+        description="List mode ordering by actual merge time: 'merged_asc' = earliest merged first, "
+                    "'merged_desc' = most recently merged first. Ignored in count mode.")
 
 
     @model_validator(mode="after")

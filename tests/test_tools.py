@@ -49,16 +49,28 @@ def test_count_mode_is_not_marked_truncated_or_incomplete(settings, ctx):
         assert not any("Limited list" in w for w in out.warnings)
 
 
-def test_list_mode_is_limited_ordered_and_marked_truncated(settings, ctx):
-    fake = simple_github([search_response([pr_item(i) for i in (3, 4, 5)], total=40)])
+def test_list_mode_retrieves_population_and_returns_limit(settings, ctx):
+    # Phase 2: list mode downloads every matching PR (one 100-record page here) and selects
+    # by merge time in Python; previously it fetched only `limit` records (see test_merge_order.py).
+    items = [pr_item(i, merged_at=f"2025-10-{i:02d}T10:00:00Z") for i in range(1, 6)]
+    fake = simple_github([search_response(items, total=5)])
     out = tools.search_merged_prs(SearchMergedPRsInput(
         repository="octo/repo", start_date="2025-10-01", end_date="2025-10-31", mode="list", limit=3),
         client_for(settings, ctx, fake))
-    assert [r.number for r in out.records] == [3, 4, 5]
-    assert out.truncated and not out.complete
-    assert any("Limited list: 3 of 40" in w for w in out.warnings)
+    assert [r.number for r in out.records] == [1, 2, 3]
+    assert out.retrieved_count == 5 and out.truncated
     params = search_params(fake)[0]
-    assert params["sort"] == "created" and params["order"] == "asc" and params["per_page"] == "3"
+    assert params["sort"] == "created" and params["order"] == "asc" and params["per_page"] == "100"
+
+
+def test_list_mode_marks_selection_partial_when_population_not_fully_retrieved(settings, ctx):
+    fake = simple_github([search_response([pr_item(i) for i in range(3)], total=1500)])
+    settings = settings.__class__(**{**settings.__dict__, "max_pages_per_search": 1})
+    out = tools.search_merged_prs(SearchMergedPRsInput(
+        repository="octo/repo", start_date="2025-10-01", end_date="2025-10-31", mode="list", limit=3),
+        client_for(settings, ctx, fake))
+    assert out.complete is False
+    assert any("may not be the true earliest merged first selection" in w for w in out.warnings)
 
 
 def test_canonical_repository_name_used_in_query(settings, ctx):

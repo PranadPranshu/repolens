@@ -59,7 +59,7 @@ def test_http_events_nested_under_tool_span(settings):
 def test_tool_input_and_output_recorded(settings):
     _, path = scripted_run(settings)
     done = next(r for r in read_run(path) if r["event"] == "tool_call_completed")
-    assert done["data"]["arguments"] == {**ARGS, "limit": 10}
+    assert done["data"]["arguments"] == {**ARGS, "limit": 10, "order": "merged_asc"}
     assert done["data"]["result"]["result"]["api_total_count"] == 40
     assert done["duration_ms"] is not None
 

@@ -152,3 +152,58 @@ class FakeModels:
 class FakeGenaiClient:
     def __init__(self, responses: list[Any]):
         self.models = FakeModels(responses)
+
+
+# ------------------------------------------- date-aware search simulation
+
+def dated_pr(number: int, created: str, merged: str, login: str = "alice", repo: str = "octo/repo") -> dict:
+    """A synthetic merged PR with explicit creation and merge timestamps (ISO, UTC)."""
+    item = pr_item(number, login=login, merged_at=merged, repo=repo)
+    item["created_at"] = created
+    return item
+
+
+class SearchSimulator:
+    """Answers /search/issues like GitHub does for `repo:X is:pr is:merged merged:A..B`:
+
+    * filters by the merge DATE (inclusive, UTC) in the query,
+    * sorts by creation time (sort=created, ascending by default; the only sort RepoLens uses),
+    * exposes at most 1,000 results per query (GitHub's search cap) while reporting the true total,
+    * paginates with per_page and a `next` Link header.
+    Optional hooks let tests inject failures for particular queries or pages.
+    """
+
+    CAP = 1000
+
+    def __init__(self, prs: list[dict], fail: Callable[[str, int], httpx.Response | None] | None = None,
+                 incomplete_for: Callable[[str], bool] | None = None):
+        self.prs = prs
+        self.fail = fail
+        self.incomplete_for = incomplete_for
+        self.queries: list[tuple[str, int, int]] = []     # (q, page, per_page)
+
+    def matching(self, q: str) -> list[dict]:
+        token = next(t for t in q.split() if t.startswith("merged:"))
+        start, end = token.removeprefix("merged:").split("..")
+        return [p for p in self.prs if start <= p["pull_request"]["merged_at"][:10] <= end]
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path.startswith("/repos/"):
+            return httpx.Response(200, json=repo_json(request.url.path.removeprefix("/repos/")))
+        params = request.url.params
+        q, page, per_page = params["q"], int(params.get("page", 1)), int(params.get("per_page", 30))
+        self.queries.append((q, page, per_page))
+        if self.fail and (response := self.fail(q, page)) is not None:
+            return response
+        hits = sorted(self.matching(q), key=lambda p: (p["created_at"], p["number"]),
+                      reverse=params.get("order") == "desc")
+        visible = hits[: self.CAP]
+        chunk = visible[(page - 1) * per_page: page * per_page]
+        more = page * per_page < len(visible)
+        next_url = next_page_url(page + 1, q=q, per_page=per_page,
+                                 **({"sort": params["sort"], "order": params["order"]} if "sort" in params else {})) if more else None
+        incomplete = bool(self.incomplete_for and self.incomplete_for(q))
+        return search_response(chunk, total=len(hits), next_url=next_url, incomplete=incomplete)
+
+    def github(self) -> FakeGitHub:
+        return FakeGitHub(self.handler)

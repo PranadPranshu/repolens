@@ -1,0 +1,8 @@
+# Regression tests AFTER the fix
+# date: 2026-12-03T07:50:06Z   command: python -m pytest tests/test_merge_order.py -v
+tests/test_merge_order.py::test_list_returns_the_earliest_merged_prs_not_the_earliest_created PASSED [ 50%]
+tests/test_merge_order.py::test_list_can_return_the_most_recently_merged_prs PASSED [100%]
+============================== 2 passed in 0.15s ===============================
+
+# full suite
+102 passed in 0.82s

@@ -1,0 +1,46 @@
+# Regression tests run against the ORIGINAL (Phase 1) tools.py, before the fix
+# commit: ed3c85e   date: 2026-12-03T07:49:09Z
+# command: python -m pytest tests/test_merge_order.py -q
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_list_returns_the_earliest_merged_prs_not_the_earliest_created ______
+
+
+    def test_list_returns_the_earliest_merged_prs_not_the_earliest_created(settings, ctx):
+        out = run(settings, ctx, limit=3)
+>       assert [r.number for r in out.records] == [4, 5, 6], (
+            "the first three MERGED PRs are 4, 5, 6; the first three CREATED are 1, 2, 3")
+E       AssertionError: the first three MERGED PRs are 4, 5, 6; the first three CREATED are 1, 2, 3
+E       assert [1, 2, 3] == [4, 5, 6]
+E         
+E         At index 0 diff: 1 != 4
+E         Use -v to get more diff
+
+tests/test_merge_order.py:43: AssertionError
+______________ test_list_can_return_the_most_recently_merged_prs _______________
+
+
+    def test_list_can_return_the_most_recently_merged_prs(settings, ctx):
+>       out = run(settings, ctx, limit=3, order="merged_desc")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_merge_order.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kwargs = {'limit': 3, 'order': 'merged_desc'}
+
+    def run(settings, ctx, **kwargs):
+        sim = SearchSimulator(PRS)
+        client = GitHubClient(settings, ctx, transport=sim.github().transport(), sleep=lambda s: None)
+>       args = SearchMergedPRsInput(repository="octo/repo", start_date="2025-10-01", end_date="2025-10-31",
+                                    mode="list", **kwargs)
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for SearchMergedPRsInput
+E       order
+E         Extra inputs are not permitted [type=extra_forbidden, input_value='merged_desc', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+tests/test_merge_order.py:36: ValidationError
+=========================== short test summary info ============================
+FAILED tests/test_merge_order.py::test_list_returns_the_earliest_merged_prs_not_the_earliest_created
+FAILED tests/test_merge_order.py::test_list_can_return_the_most_recently_merged_prs
+2 failed in 0.22s

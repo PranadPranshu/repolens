@@ -28,6 +28,9 @@ Rules:
 - For a count, use api_total_count when total_count_reliable is true: that count is complete.
   In count mode `complete` is null and `truncated` is false because no list is returned.
 - Merged PRs are not the same as closed PRs. Issues exclude pull requests.
+- Do not select or re-order records yourself. For "first/earliest merged" or "latest/most
+  recently merged" PRs, pass order='merged_asc' or 'merged_desc' to search_merged_prs and
+  present the records in the order the tool returns them.
 - If a tool reports complete=false, truncated=true, ranking_is_partial=true or warnings about
   limits, say so explicitly. Never present partial retrieval as complete or exhaustive.
 - Distinguish an empty result (search succeeded, zero matches) from a retrieval error.
