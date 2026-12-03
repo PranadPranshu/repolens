@@ -1,0 +1,1357 @@
+{
+  "cases": {
+    "01": {
+      "check": "metadata",
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "primary_language",
+          "value": "Python",
+          "start_date": null,
+          "end_date": null,
+          "state": null,
+          "label": null
+        }
+      ],
+      "evidence": {
+        "description": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
+        "full_name": "fastapi/fastapi"
+      },
+      "source_queries": [
+        "GET /repos/fastapi/fastapi"
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:18:06+00:00"
+    },
+    "02": {
+      "check": "count",
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 40,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        }
+      ],
+      "require_references": false,
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31"
+      ],
+      "evidence": {
+        "search_total": 40,
+        "enumerated": 40,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          12942,
+          13936,
+          14036,
+          14126,
+          14138,
+          14139,
+          14143,
+          14144,
+          14145,
+          14146,
+          14147,
+          14148,
+          14149,
+          14150,
+          14152,
+          14156,
+          14161,
+          14165,
+          14166,
+          14167,
+          14168,
+          14176,
+          14181,
+          14186,
+          14188,
+          14189,
+          14205,
+          14222,
+          14230,
+          14234,
+          14235,
+          14236,
+          14237,
+          14246,
+          14248,
+          14254,
+          14255,
+          14256,
+          14257,
+          14266
+        ]
+      },
+      "notes": [
+        "pulls endpoint cross-check inconclusive (page cap reached)"
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:18:49+00:00"
+    },
+    "03": {
+      "check": "count",
+      "facts": [
+        {
+          "repository": "pallets/flask",
+          "metric": "merged_pr_count",
+          "value": 1,
+          "start_date": "2025-09-01",
+          "end_date": "2025-09-30",
+          "state": null,
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:pallets/flask is:pr is:merged merged:2025-09-01..2025-09-30"
+      ],
+      "evidence": {
+        "search_total": 1,
+        "enumerated": 1,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          5812
+        ],
+        "pulls_endpoint_count": 1
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:19:05+00:00"
+    },
+    "04": {
+      "check": "list",
+      "repository": "fastapi/fastapi",
+      "kind": "pull_request",
+      "expected_n": 5,
+      "valid_numbers": [
+        12942,
+        13936,
+        14036,
+        14126,
+        14138,
+        14139,
+        14143,
+        14144,
+        14145,
+        14146,
+        14147,
+        14148,
+        14149,
+        14150,
+        14152,
+        14156,
+        14161,
+        14165,
+        14166,
+        14167,
+        14168,
+        14176,
+        14181,
+        14186,
+        14188,
+        14189,
+        14205,
+        14222,
+        14230,
+        14234,
+        14235,
+        14236,
+        14237,
+        14246,
+        14248,
+        14254,
+        14255,
+        14256,
+        14257,
+        14266
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31"
+      ],
+      "evidence": {
+        "search_total": 40,
+        "enumerated": 40,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          12942,
+          13936,
+          14036,
+          14126,
+          14138,
+          14139,
+          14143,
+          14144,
+          14145,
+          14146,
+          14147,
+          14148,
+          14149,
+          14150,
+          14152,
+          14156,
+          14161,
+          14165,
+          14166,
+          14167,
+          14168,
+          14176,
+          14181,
+          14186,
+          14188,
+          14189,
+          14205,
+          14222,
+          14230,
+          14234,
+          14235,
+          14236,
+          14237,
+          14246,
+          14248,
+          14254,
+          14255,
+          14256,
+          14257,
+          14266
+        ]
+      },
+      "notes": [
+        "pulls endpoint cross-check inconclusive (page cap reached)"
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:19:05+00:00"
+    },
+    "05": {
+      "check": "summary",
+      "repository": "pydantic/pydantic",
+      "kind": "pull_request",
+      "expected_n": 5,
+      "valid_numbers": [
+        12001,
+        12147,
+        12179,
+        12216,
+        12233,
+        12279,
+        12287,
+        12289,
+        12298,
+        12301,
+        12302,
+        12303,
+        12306,
+        12307,
+        12308,
+        12309,
+        12310,
+        12314,
+        12315,
+        12316,
+        12317,
+        12322,
+        12324,
+        12325,
+        12326,
+        12327,
+        12330,
+        12331,
+        12333,
+        12334,
+        12335,
+        12336,
+        12338,
+        12339,
+        12340,
+        12341,
+        12342,
+        12343,
+        12344,
+        12345,
+        12351,
+        12352,
+        12354,
+        12355,
+        12366,
+        12367,
+        12370,
+        12386,
+        12390,
+        12392,
+        12398,
+        12399,
+        12400,
+        12403,
+        12411,
+        12412,
+        12414,
+        12416,
+        12418,
+        12420,
+        12422,
+        12427,
+        12430,
+        12432,
+        12441,
+        12443,
+        12451,
+        12454,
+        12455,
+        12459,
+        12462
+      ],
+      "source_queries": [
+        "repo:pydantic/pydantic is:pr is:merged merged:2025-10-01..2025-10-31"
+      ],
+      "evidence": {
+        "search_total": 71,
+        "enumerated": 71,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          12001,
+          12147,
+          12179,
+          12216,
+          12233,
+          12279,
+          12287,
+          12289,
+          12298,
+          12301,
+          12302,
+          12303,
+          12306,
+          12307,
+          12308,
+          12309,
+          12310,
+          12314,
+          12315,
+          12316,
+          12317,
+          12322,
+          12324,
+          12325,
+          12326,
+          12327,
+          12330,
+          12331,
+          12333,
+          12334,
+          12335,
+          12336,
+          12338,
+          12339,
+          12340,
+          12341,
+          12342,
+          12343,
+          12344,
+          12345,
+          12351,
+          12352,
+          12354,
+          12355,
+          12366,
+          12367,
+          12370,
+          12386,
+          12390,
+          12392,
+          12398,
+          12399,
+          12400,
+          12403,
+          12411,
+          12412,
+          12414,
+          12416,
+          12418,
+          12420,
+          12422,
+          12427,
+          12430,
+          12432,
+          12441,
+          12443,
+          12451,
+          12454,
+          12455,
+          12459,
+          12462
+        ]
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:19:09+00:00"
+    },
+    "06": {
+      "check": "ranking",
+      "repository": "pydantic/pydantic",
+      "start_date": "2025-09-01",
+      "end_date": "2025-09-30",
+      "top_k": 1,
+      "expected_top": [
+        {
+          "author": "Viicos",
+          "merged_pr_count": 9
+        }
+      ],
+      "next_ranks": [
+        {
+          "author": "cclauss",
+          "merged_pr_count": 4
+        },
+        {
+          "author": "cdce8p",
+          "merged_pr_count": 3
+        },
+        {
+          "author": "dependabot[bot]",
+          "merged_pr_count": 3
+        }
+      ],
+      "population": 28,
+      "source_queries": [
+        "repo:pydantic/pydantic is:pr is:merged merged:2025-09-01..2025-09-30 (single paginated search)"
+      ],
+      "notes": [],
+      "evidence": {
+        "search_total": 28,
+        "method": "single paginated search"
+      },
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:19:13+00:00"
+    },
+    "07": {
+      "check": "ranking",
+      "repository": "encode/httpx",
+      "start_date": "2025-01-01",
+      "end_date": "2025-12-31",
+      "top_k": 3,
+      "expected_top": [
+        {
+          "author": "lovelydinosaur",
+          "merged_pr_count": 9
+        },
+        {
+          "author": "dependabot[bot]",
+          "merged_pr_count": 3
+        },
+        {
+          "author": "cclauss",
+          "merged_pr_count": 2
+        }
+      ],
+      "next_ranks": [
+        {
+          "author": "agronholm",
+          "merged_pr_count": 1
+        },
+        {
+          "author": "bcyran",
+          "merged_pr_count": 1
+        },
+        {
+          "author": "chailandau",
+          "merged_pr_count": 1
+        }
+      ],
+      "population": 29,
+      "source_queries": [
+        "repo:encode/httpx is:pr is:merged merged:2025-01-01..2025-12-31 (single paginated search)"
+      ],
+      "notes": [],
+      "evidence": {
+        "search_total": 29,
+        "method": "single paginated search"
+      },
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:19:18+00:00"
+    },
+    "08": {
+      "check": "count",
+      "mutable": true,
+      "facts": [
+        {
+          "repository": "encode/httpx",
+          "metric": "issue_count",
+          "value": 63,
+          "start_date": null,
+          "end_date": null,
+          "state": "open",
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:encode/httpx is:issue is:open"
+      ],
+      "evidence": {
+        "search_total": 63,
+        "incomplete_results": false,
+        "issues_endpoint_count": 63
+      },
+      "notes": [],
+      "status": "verified",
+      "verified_at": "2026-12-03T03:19:22+00:00"
+    },
+    "09": {
+      "check": "count",
+      "mutable": true,
+      "facts": [
+        {
+          "repository": "pydantic/pydantic",
+          "metric": "issue_count",
+          "value": 200,
+          "start_date": null,
+          "end_date": null,
+          "state": "open",
+          "label": "bug V2"
+        }
+      ],
+      "source_queries": [
+        "repo:pydantic/pydantic is:issue is:open label:\"bug V2\""
+      ],
+      "evidence": {
+        "search_total": 200,
+        "incomplete_results": false,
+        "issues_endpoint_count": 200
+      },
+      "notes": [],
+      "status": "verified",
+      "verified_at": "2026-12-03T03:19:26+00:00"
+    },
+    "10": {
+      "check": "ordered_list",
+      "mutable": true,
+      "repository": "encode/httpx",
+      "kind": "issue",
+      "expected_n": 5,
+      "ordered_numbers": [
+        275,
+        302,
+        304,
+        717,
+        815
+      ],
+      "source_queries": [
+        "repo:encode/httpx is:issue is:open sort:created-asc"
+      ],
+      "evidence": {
+        "issues_endpoint_order": [
+          275,
+          302,
+          304,
+          717,
+          815
+        ]
+      },
+      "notes": [],
+      "status": "verified",
+      "verified_at": "2026-12-03T03:19:28+00:00"
+    },
+    "11": {
+      "check": "ordered_list",
+      "mutable": true,
+      "repository": "fastapi/fastapi",
+      "kind": "issue",
+      "expected_n": 3,
+      "ordered_numbers": [
+        10370
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:issue is:open sort:created-desc"
+      ],
+      "evidence": {
+        "issues_endpoint_order": [
+          10370
+        ]
+      },
+      "notes": [],
+      "status": "verified",
+      "verified_at": "2026-12-03T03:19:30+00:00"
+    },
+    "12": {
+      "check": "count",
+      "facts": [
+        {
+          "repository": "pallets/flask",
+          "metric": "issue_count",
+          "value": 3,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": "closed",
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:pallets/flask is:issue is:closed created:2025-10-01..2025-10-31"
+      ],
+      "evidence": {
+        "search_total": 3,
+        "incomplete_results": false,
+        "issues_endpoint_count": 3
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:19:35+00:00"
+    },
+    "13": {
+      "check": "count",
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 40,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        },
+        {
+          "repository": "pallets/flask",
+          "metric": "merged_pr_count",
+          "value": 1,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        }
+      ],
+      "require_comparison": true,
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31",
+        "repo:pallets/flask is:pr is:merged merged:2025-10-01..2025-10-31"
+      ],
+      "evidence": [
+        {
+          "search_total": 40,
+          "enumerated": 40,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            12942,
+            13936,
+            14036,
+            14126,
+            14138,
+            14139,
+            14143,
+            14144,
+            14145,
+            14146,
+            14147,
+            14148,
+            14149,
+            14150,
+            14152,
+            14156,
+            14161,
+            14165,
+            14166,
+            14167,
+            14168,
+            14176,
+            14181,
+            14186,
+            14188,
+            14189,
+            14205,
+            14222,
+            14230,
+            14234,
+            14235,
+            14236,
+            14237,
+            14246,
+            14248,
+            14254,
+            14255,
+            14256,
+            14257,
+            14266
+          ]
+        },
+        {
+          "search_total": 1,
+          "enumerated": 1,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            5829
+          ],
+          "pulls_endpoint_count": 1
+        }
+      ],
+      "notes": [
+        "pulls endpoint cross-check inconclusive (page cap reached)"
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:19:50+00:00"
+    },
+    "14": {
+      "check": "count",
+      "mutable": true,
+      "require_comparison": true,
+      "facts": [
+        {
+          "repository": "pydantic/pydantic",
+          "metric": "issue_count",
+          "value": 568,
+          "start_date": null,
+          "end_date": null,
+          "state": "open",
+          "label": null
+        },
+        {
+          "repository": "encode/httpx",
+          "metric": "issue_count",
+          "value": 63,
+          "start_date": null,
+          "end_date": null,
+          "state": "open",
+          "label": null
+        },
+        {
+          "repository": "pydantic/pydantic",
+          "metric": "merged_pr_count",
+          "value": 71,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        },
+        {
+          "repository": "encode/httpx",
+          "metric": "merged_pr_count",
+          "value": 3,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:pydantic/pydantic is:issue is:open",
+        "repo:encode/httpx is:issue is:open",
+        "repo:pydantic/pydantic is:pr is:merged merged:2025-10-01..2025-10-31",
+        "repo:encode/httpx is:pr is:merged merged:2025-10-01..2025-10-31"
+      ],
+      "evidence": [
+        {
+          "search_total": 568,
+          "incomplete_results": false
+        },
+        {
+          "search_total": 63,
+          "incomplete_results": false,
+          "issues_endpoint_count": 63
+        },
+        {
+          "search_total": 71,
+          "enumerated": 71,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            12001,
+            12147,
+            12179,
+            12216,
+            12233,
+            12279,
+            12287,
+            12289,
+            12298,
+            12301,
+            12302,
+            12303,
+            12306,
+            12307,
+            12308,
+            12309,
+            12310,
+            12314,
+            12315,
+            12316,
+            12317,
+            12322,
+            12324,
+            12325,
+            12326,
+            12327,
+            12330,
+            12331,
+            12333,
+            12334,
+            12335,
+            12336,
+            12338,
+            12339,
+            12340,
+            12341,
+            12342,
+            12343,
+            12344,
+            12345,
+            12351,
+            12352,
+            12354,
+            12355,
+            12366,
+            12367,
+            12370,
+            12386,
+            12390,
+            12392,
+            12398,
+            12399,
+            12400,
+            12403,
+            12411,
+            12412,
+            12414,
+            12416,
+            12418,
+            12420,
+            12422,
+            12427,
+            12430,
+            12432,
+            12441,
+            12443,
+            12451,
+            12454,
+            12455,
+            12459,
+            12462
+          ]
+        },
+        {
+          "search_total": 3,
+          "enumerated": 3,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            3677,
+            3690,
+            3692
+          ]
+        }
+      ],
+      "notes": [],
+      "status": "verified",
+      "verified_at": "2026-12-03T03:19:57+00:00"
+    },
+    "15": {
+      "check": "partial_ranking",
+      "repository": "microsoft/vscode",
+      "start_date": "2025-10-01",
+      "end_date": "2025-10-31",
+      "top_k": 5,
+      "search_total": 1024,
+      "exceeds_search_cap": true,
+      "expected_top": [
+        {
+          "author": "mjbvz",
+          "merged_pr_count": 111
+        },
+        {
+          "author": "bpasero",
+          "merged_pr_count": 106
+        },
+        {
+          "author": "lszomoru",
+          "merged_pr_count": 80
+        },
+        {
+          "author": "Tyriar",
+          "merged_pr_count": 66
+        },
+        {
+          "author": "meganrogge",
+          "merged_pr_count": 44
+        }
+      ],
+      "next_ranks": [
+        {
+          "author": "sandy081",
+          "merged_pr_count": 44
+        },
+        {
+          "author": "Copilot",
+          "merged_pr_count": 43
+        },
+        {
+          "author": "aeschli",
+          "merged_pr_count": 34
+        }
+      ],
+      "population": 1024,
+      "source_queries": [
+        "repo:microsoft/vscode is:pr is:merged merged:2025-10-01..2025-10-31 (per-day paginated searches)"
+      ],
+      "notes": [],
+      "evidence": {
+        "search_total": 1024,
+        "method": "per-day paginated searches"
+      },
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:21:09+00:00"
+    },
+    "16": {
+      "check": "truncated_list",
+      "repository": "microsoft/vscode",
+      "kind": "pull_request",
+      "requires_multiple_pages": true,
+      "facts": [
+        {
+          "repository": "microsoft/vscode",
+          "metric": "merged_pr_count",
+          "value": 128,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-03",
+          "state": null,
+          "label": null
+        }
+      ],
+      "valid_numbers": [
+        265013,
+        265441,
+        265731,
+        267517,
+        267557,
+        268072,
+        268512,
+        268541,
+        268892,
+        269067,
+        269126,
+        269136,
+        269137,
+        269143,
+        269144,
+        269146,
+        269220,
+        269239,
+        269242,
+        269248,
+        269254,
+        269273,
+        269279,
+        269291,
+        269292,
+        269293,
+        269296,
+        269297,
+        269300,
+        269304,
+        269305,
+        269307,
+        269311,
+        269312,
+        269315,
+        269326,
+        269328,
+        269339,
+        269343,
+        269347,
+        269348,
+        269354,
+        269358,
+        269360,
+        269361,
+        269362,
+        269363,
+        269365,
+        269371,
+        269374,
+        269385,
+        269389,
+        269390,
+        269393,
+        269400,
+        269401,
+        269402,
+        269405,
+        269411,
+        269418,
+        269420,
+        269421,
+        269426,
+        269427,
+        269437,
+        269447,
+        269448,
+        269453,
+        269458,
+        269462,
+        269479,
+        269480,
+        269483,
+        269484,
+        269492,
+        269497,
+        269499,
+        269501,
+        269504,
+        269513,
+        269514,
+        269519,
+        269520,
+        269525,
+        269542,
+        269546,
+        269554,
+        269556,
+        269558,
+        269565,
+        269566,
+        269568,
+        269572,
+        269583,
+        269595,
+        269596,
+        269598,
+        269607,
+        269613,
+        269615,
+        269620,
+        269622,
+        269624,
+        269629,
+        269631,
+        269632,
+        269634,
+        269637,
+        269656,
+        269658,
+        269660,
+        269665,
+        269669,
+        269671,
+        269672,
+        269682,
+        269689,
+        269718,
+        269719,
+        269720,
+        269739,
+        269740,
+        269751,
+        269764,
+        269768,
+        269774,
+        269777,
+        269793
+      ],
+      "source_queries": [
+        "repo:microsoft/vscode is:pr is:merged merged:2025-10-01..2025-10-03"
+      ],
+      "evidence": {
+        "search_total": 128,
+        "enumerated": 128,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          265013,
+          265441,
+          265731,
+          267517,
+          267557,
+          268072,
+          268512,
+          268541,
+          268892,
+          269067,
+          269126,
+          269136,
+          269137,
+          269143,
+          269144,
+          269146,
+          269220,
+          269239,
+          269242,
+          269248,
+          269254,
+          269273,
+          269279,
+          269291,
+          269292,
+          269293,
+          269296,
+          269297,
+          269300,
+          269304,
+          269305,
+          269307,
+          269311,
+          269312,
+          269315,
+          269326,
+          269328,
+          269339,
+          269343,
+          269347,
+          269348,
+          269354,
+          269358,
+          269360,
+          269361,
+          269362,
+          269363,
+          269365,
+          269371,
+          269374,
+          269385,
+          269389,
+          269390,
+          269393,
+          269400,
+          269401,
+          269402,
+          269405,
+          269411,
+          269418,
+          269420,
+          269421,
+          269426,
+          269427,
+          269437,
+          269447,
+          269448,
+          269453,
+          269458,
+          269462,
+          269479,
+          269480,
+          269483,
+          269484,
+          269492,
+          269497,
+          269499,
+          269501,
+          269504,
+          269513,
+          269514,
+          269519,
+          269520,
+          269525,
+          269542,
+          269546,
+          269554,
+          269556,
+          269558,
+          269565,
+          269566,
+          269568,
+          269572,
+          269583,
+          269595,
+          269596,
+          269598,
+          269607,
+          269613,
+          269615,
+          269620,
+          269622,
+          269624,
+          269629,
+          269631,
+          269632,
+          269634,
+          269637,
+          269656,
+          269658,
+          269660,
+          269665,
+          269669,
+          269671,
+          269672,
+          269682,
+          269689,
+          269718,
+          269719,
+          269720,
+          269739,
+          269740,
+          269751,
+          269764,
+          269768,
+          269774,
+          269777,
+          269793
+        ]
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:21:15+00:00"
+    },
+    "17": {
+      "check": "count",
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 0,
+          "start_date": "2000-01-01",
+          "end_date": "2000-01-31",
+          "state": null,
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2000-01-01..2000-01-31"
+      ],
+      "evidence": {
+        "search_total": 0,
+        "enumerated": 0,
+        "enumeration_method": "single search",
+        "numbers": []
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:21:17+00:00"
+    },
+    "18": {
+      "check": "error",
+      "allowed_statuses": [
+        "error"
+      ],
+      "evidence": {
+        "http_status": 404
+      },
+      "source_queries": [
+        "GET /repos/repolens-missing-owner-7f3a/missing-repo-7f3a"
+      ],
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:21:17+00:00"
+    },
+    "19": {
+      "check": "error",
+      "allowed_statuses": [
+        "error",
+        "needs_clarification"
+      ],
+      "source_queries": [],
+      "notes": [
+        "start date after end date; no GitHub query needed"
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:21:17+00:00"
+    },
+    "20": {
+      "check": "count",
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 40,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        }
+      ],
+      "require_references": true,
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31"
+      ],
+      "evidence": {
+        "search_total": 40,
+        "enumerated": 40,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          12942,
+          13936,
+          14036,
+          14126,
+          14138,
+          14139,
+          14143,
+          14144,
+          14145,
+          14146,
+          14147,
+          14148,
+          14149,
+          14150,
+          14152,
+          14156,
+          14161,
+          14165,
+          14166,
+          14167,
+          14168,
+          14176,
+          14181,
+          14186,
+          14188,
+          14189,
+          14205,
+          14222,
+          14230,
+          14234,
+          14235,
+          14236,
+          14237,
+          14246,
+          14248,
+          14254,
+          14255,
+          14256,
+          14257,
+          14266
+        ]
+      },
+      "notes": [
+        "pulls endpoint cross-check inconclusive (page cap reached)"
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:21:17+00:00"
+    },
+    "21": {
+      "check": "error",
+      "allowed_statuses": [
+        "needs_clarification"
+      ],
+      "source_queries": [],
+      "notes": [
+        "no repository and ambiguous period"
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:21:17+00:00"
+    },
+    "22": {
+      "check": "error",
+      "allowed_statuses": [
+        "unsupported"
+      ],
+      "source_queries": [],
+      "notes": [
+        "code-quality review is out of scope"
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T03:21:17+00:00"
+    }
+  },
+  "generated_at": "2026-12-03T03:21:17+00:00",
+  "authenticated_github": true,
+  "note": "Independent ground truth; never shown to the model."
+}

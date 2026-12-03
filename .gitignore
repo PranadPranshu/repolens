@@ -1,0 +1,18 @@
+# Credentials and local configuration
+.env
+*.pem
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local execution logs (may contain retrieved third-party text). Review and
+# copy sanitised runs into evidence/ before publishing them.
+logs/**/*.jsonl
+
+# Raw verification snapshots (full API listings used to build ground truth)
+evaluation/snapshots/
+
+.DS_Store

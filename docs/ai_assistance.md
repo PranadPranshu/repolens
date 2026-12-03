@@ -1,0 +1,30 @@
+# AI assistance record
+
+## Where a coding assistant was used
+
+Claude Code (Anthropic's CLI coding agent) implemented Phase 1 from the written specification on 2026-12-03:
+- The repository layout and all modules.
+- The tests.
+- The evaluation cases, `verify_cases.py` and `evaluate.py`.
+- The Streamlit app.
+- The documentation in `docs/`.
+
+It also ran the commands recorded in `development_journal.md`: Python installation, the test runs, the live GitHub smoke test and the ground-truth verification.
+
+## Actual incorrect or flawed output from the assistant, and how it was found
+
+| Issue | How discovered | Resolution |
+|---|---|---|
+| `redact()` replaced the boolean `gemini_api_key: true` presence flag with `[REDACTED]`, which hid whether a key was configured | Failing test `tests/test_logger.py::test_secrets_redacted_from_logs` | Only string values under credential keys are redacted |
+| First version of `verify_cases.py` enumerated every date range one day per search, which needed hundreds of search requests at 10/minute | The assistant's own review of the request budget before running it | Day-splitting is used only for populations above 1,000 |
+| In count mode the search tools returned `truncated=true` / `complete=false` for any non-zero count (zero records returned compared with the total), so a correct count was reported as `partial` | The first live smoke run, `run_20261203T031639_d1d0ab` | Count mode now returns `complete=null`, `truncated=false`; regression test added |
+| Recommended `gemini-2.5-flash-lite` from the docs; the live API rejects it for new users (HTTP 404) | First call with the author's key | Switched to `gemini-3.1-flash-lite`, after a one-call test of the candidate models |
+| Repository validators were first written as `field_validator(...)(classmethod(lambda ...))`, which is valid but hard to read | The assistant's own review | Replaced with an `Annotated[str, AfterValidator(...)]` type |
+
+## Assistant claims that are unverified
+
+- As of the two smoke runs on 2026-12-03, the live Gemini path (planning, tool loop, thought signatures, structured finalisation) has worked end to end with `gemini-3.1-flash-lite`. The full 22-case evaluation has not yet been run.
+
+## Review by the author
+
+_To be completed by the author: what you personally reviewed, verified or changed. Do not list anything you have not actually done._

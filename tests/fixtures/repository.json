@@ -1,0 +1,15 @@
+{
+  "id": 179492861,
+  "name": "httpx",
+  "full_name": "encode/httpx",
+  "private": false,
+  "visibility": "public",
+  "html_url": "https://github.com/encode/httpx",
+  "description": "A next generation HTTP client for Python. \ud83e\udd8b",
+  "language": "Python",
+  "stargazers_count": 15926,
+  "forks_count": 2022,
+  "archived": false,
+  "open_issues_count": 171,
+  "_fixture_note": "Trimmed from a live GET /repos/encode/httpx response; values are a snapshot."
+}
