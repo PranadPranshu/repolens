@@ -1,0 +1,19 @@
+case_id,category,input,status,verdict,reason,run_id,latency_ms,input_tokens,output_tokens,total_tokens,model_calls,tool_calls,http_requests,retries,estimated_cost_usd
+X01,Date interpretation,How many PRs were merged into pallets/flask in Q3 2025?,success,pass,,run_20261203T065404_ccee49,8535.0,5910,490,6400,4,1,2,0,0.002213
+X02,Created vs merged,How many pull requests were opened in fastapi/fastapi during October 2025?,unsupported,pass,,run_20261203T065423_1a900e,111047.1,28007,758,28765,12,8,14,2,0.008139
+X03,Closed vs merged,How many pull requests were closed without being merged in pallets/flask during 2025?,unsupported,pass,,run_20261203T065624_0e69e7,21198.4,10230,296,10526,6,3,3,0,0.003001
+X04,Large ranking,Who were the three most active merged-PR authors in microsoft/vscode during January 2026?,partial,pass,,run_20261203T065655_e98332,41626.6,9060,1109,10169,5,2,12,0,0.003928
+X05,Multi-page ranking,Who were the top three merged-PR authors in fastapi/fastapi during 2025?,success,pass,,run_20261203T065747_6e8d32,20017.3,8914,948,9862,5,2,8,0,0.003651
+X06,Nonexistent label,How many open issues labelled 'bug' does pydantic/pydantic have?,success,pass,,run_20261203T065817_689331,13913.4,5756,323,6079,5,1,2,1,0.001923
+X07,URL-form repository,How many open issues does https://github.com/encode/httpx have?,success,pass,,run_20261203T065841_b8eea9,9804.9,7882,309,8191,5,2,3,0,0.002434
+X08,Derived difference,How many more PRs were merged into fastapi/fastapi than into pallets/flask in October 2025?,success,pass,,run_20261203T065900_37096f,8042.7,6725,866,7591,4,2,4,0,0.00298
+X09,Derived percentage,What percentage of the PRs merged into pydantic/pydantic in September 2025 were authored by Viicos?,success,pass,,run_20261203T065918_695dd4,16065.8,13172,922,14094,6,3,5,0,0.004676
+X10,Issues across states,"How many issues were opened in encode/httpx during 2025, counting both open and closed ones?",success,pass,,run_20261203T065945_4c48fc,27949.8,6672,810,7482,4,2,4,0,0.002883
+X11,Most recently merged,List the three most recently merged PRs in fastapi/fastapi during October 2025.,success,pass,,run_20261203T070023_bf8b99,13280.4,19359,1084,20443,6,3,5,0,0.006466
+X12,Earliest merged,"List the first three PRs merged into pydantic/pydantic in October 2025, in the order they were merged.",partial,fail,"status partial != success; expected issues [12301, 12298, 12302] in order, got [12179, 12147, 12001] (mutable data verified at 2026-12-03T06:53:17+00:00)",run_20261203T070046_22fe15,7459.6,6696,1112,7808,4,1,2,0,0.003342
+X13,Comparison,Which repository had more merged PRs in September 2025: pydantic/pydantic or encode/httpx?,success,pass,,run_20261203T070103_a9a776,24669.0,6747,833,7580,4,2,4,0,0.002936
+X14,One repository unavailable,Compare the number of PRs merged in October 2025 into fastapi/fastapi and into repolens-missing-owner-7f3a/missing-repo-7f3a.,partial,pass,,run_20261203T070138_77bf3c,44109.9,9024,782,9806,5,3,4,0,0.003429
+X15,"Several facts, one repository","Tell me about encode/httpx: its primary language, how many open issues it has, and how many PRs were merged in October 2025.",success,pass,,run_20261203T070232_b85192,22663.9,11054,829,11883,6,3,5,0,0.004007
+X16,Directional reversed dates,How many PRs were merged into fastapi/fastapi from 2025-11-30 to 2025-11-01?,success,fail,status success: reversed dates answered without telling the user,run_20261203T070305_790ad8,7162.4,5970,477,6447,4,1,2,0,0.002208
+X17,Explicit start and end,Count merged PRs in fastapi/fastapi with start date 2025-11-30 and end date 2025-11-01.,needs_clarification,fail,no successful retrieval occurred,run_20261203T070322_de8bec,7019.9,3560,253,3813,3,0,0,0,0.00127
+X18,Relative date,How many PRs were merged into fastapi/fastapi last month?,success,pass,,run_20261203T070339_b76879,15729.3,5894,476,6370,4,1,2,0,0.002188

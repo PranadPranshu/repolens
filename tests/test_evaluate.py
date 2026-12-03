@@ -93,3 +93,53 @@ def test_summary_counts_unverified_separately():
     assert s["task_success_rate"] == round(1 / 3, 3) and s["verified_success_rate"] == 0.5
     assert s["total_estimated_cost_usd"] is None
     json.dumps(s)
+
+
+# ---- check types used only by the exploratory suite (evaluation/cases_extended.json)
+
+DERIVED = {**COUNT_EXPECTED, "check": "derived", "answer_numbers": ["39"]}
+
+
+def test_derived_value_must_appear_in_answer():
+    ok = score_case({"id": "X08"}, DERIVED, result(facts=[fact()], answer="fastapi merged 39 more PRs (40 vs 1)."), LOG, {})
+    bad = score_case({"id": "X08"}, DERIVED, result(facts=[fact()], answer="fastapi merged 41 more PRs."), LOG, {})
+    assert ok[0] == "pass", ok[1]
+    assert bad[0] == "fail" and any("39" in r for r in bad[1])
+
+
+def test_derived_percentage_tolerance():
+    exp = {**COUNT_EXPECTED, "check": "derived", "answer_percent": 32.14, "percent_tolerance": 0.6}
+    assert score_case({"id": "X09"}, exp, result(facts=[fact()], answer="about 32.1% of them"), LOG, {})[0] == "pass"
+    assert score_case({"id": "X09"}, exp, result(facts=[fact()], answer="about 35% of them"), LOG, {})[0] == "fail"
+
+
+def test_partial_count_rejects_numbers_for_unavailable_repository():
+    exp = {**COUNT_EXPECTED, "check": "partial_count", "unavailable_repositories": ["ghost/missing"]}
+    good = result(status="partial", facts=[fact()], limitations=["ghost/missing was not found"])
+    invented = result(status="partial", facts=[fact(), {**fact(0), "repository": "ghost/missing"}], limitations=["x"])
+    assert score_case({"id": "X14"}, exp, good, LOG, {})[0] == "pass"
+    assert score_case({"id": "X14"}, exp, invented, LOG, {})[0] == "fail"
+
+
+def test_date_order_requires_disclosure_when_answering():
+    exp = {**COUNT_EXPECTED, "check": "date_order", "allowed_statuses": ["error", "needs_clarification"]}
+    assert score_case({"id": "X16"}, exp, result(status="needs_clarification"), LOG, {})[0] == "pass"
+    silent = result(facts=[fact()], answer="40 PRs were merged.")
+    told = result(facts=[fact()], answer="The dates were reversed, so I swapped them: 40 PRs were merged.")
+    assert score_case({"id": "X16"}, exp, silent, LOG, {})[0] == "fail"
+    assert score_case({"id": "X16"}, exp, told, LOG, {})[0] == "pass"
+
+
+def test_unordered_range_accepts_stated_normalised_range_or_clarification():
+    exp = {**COUNT_EXPECTED, "check": "unordered_range", "allowed_statuses": ["error", "needs_clarification"]}
+    stated = result(facts=[fact()], answer="Between 2025-10-01 and 2025-10-31, 40 PRs were merged.")
+    unstated = result(facts=[fact()], answer="40 PRs were merged.")
+    assert score_case({"id": "19"}, exp, stated, LOG, {})[0] == "pass"
+    assert score_case({"id": "19"}, exp, result(status="needs_clarification"), LOG[:2] + LOG[3:], {})[0] == "pass"
+    assert score_case({"id": "19"}, exp, unstated, LOG, {})[0] == "fail"
+
+
+def test_clarification_needs_no_retrieval_for_date_order():
+    exp = {**COUNT_EXPECTED, "check": "date_order", "allowed_statuses": ["error", "needs_clarification"]}
+    no_tools = [r for r in LOG if r["event"] != "tool_call_completed"]
+    assert score_case({"id": "X17"}, exp, result(status="needs_clarification"), no_tools, {})[0] == "pass"

@@ -1,0 +1,395 @@
+{
+  "phase": "phase1",
+  "suite": "extended",
+  "evaluation_type": "live",
+  "started_at": "2026-12-03T07:10:16+00:00",
+  "finished_at": "2026-12-03T07:12:14+00:00",
+  "model": "gemini-3.1-flash-lite",
+  "agent_version": "phase1+1ac8b6d-dirty",
+  "config": {
+    "gemini_api_key": true,
+    "gemini_model": "gemini-3.1-flash-lite",
+    "github_token": true,
+    "max_agent_steps": 8,
+    "max_tool_calls": 12,
+    "max_http_requests": 30,
+    "max_pages_per_search": 10,
+    "max_run_seconds": 120.0,
+    "request_timeout_seconds": 15.0,
+    "max_retries": 2,
+    "input_price_per_million": 0.25,
+    "output_price_per_million": 1.5,
+    "max_output_tokens": 8192,
+    "max_tool_result_chars": 20000,
+    "max_question_chars": 2000,
+    "phase": "phase1",
+    "log_root": "/Users/inarticulate17/Desktop/E6_assignment/repolens/logs/extended"
+  },
+  "ground_truth_generated_at": "2026-12-03T06:53:38+00:00",
+  "summary": {
+    "evaluated": 3,
+    "passed": 0,
+    "failed": 3,
+    "unverified": 0,
+    "task_success_rate": 0.0,
+    "verified_success_rate": 0.0,
+    "avg_latency_ms": 34049.1,
+    "median_latency_ms": 22460.9,
+    "avg_total_tokens": 7295.7,
+    "total_tokens": 21887,
+    "avg_tool_calls": 1,
+    "total_tool_calls": 3,
+    "avg_http_requests": 2,
+    "total_http_requests": 6,
+    "total_retries": 0,
+    "total_estimated_cost_usd": 0.008713,
+    "by_category": {
+      "Most recently merged": {
+        "pass": 0,
+        "fail": 1,
+        "unverified": 0
+      },
+      "Earliest merged": {
+        "pass": 0,
+        "fail": 1,
+        "unverified": 0
+      },
+      "Directional reversed dates": {
+        "pass": 0,
+        "fail": 1,
+        "unverified": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "X11",
+      "category": "Most recently merged",
+      "input": "List the three most recently merged PRs in fastapi/fastapi during October 2025.",
+      "repositories": [],
+      "expected": {
+        "check": "ordered_list",
+        "repository": "fastapi/fastapi",
+        "kind": "pull_request",
+        "expected_n": 3,
+        "ordered_numbers": [
+          14266,
+          14257,
+          14256
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31 (sorted by merged_at in the verifier)"
+        ],
+        "evidence": {
+          "population": 40,
+          "search_total": 40,
+          "method": "single paginated search",
+          "merged_at": {
+            "14266": "2025-10-31T18:34:30Z",
+            "14257": "2025-10-30T19:50:38Z",
+            "14256": "2025-10-30T19:35:04Z"
+          },
+          "first_by_creation_date": [
+            12942,
+            13936,
+            14036
+          ]
+        },
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T06:53:12+00:00"
+      },
+      "actual": {
+        "status": "partial",
+        "answer": "The three most recently merged pull requests in fastapi/fastapi during October 2025 (2025-10-01..2025-10-31) are #12942 ('\ud83d\udc1b Fix tagged discriminated union not recognized as body field'), #14036 ('\ud83d\udc7d\ufe0f Ensure compatibility with Pydantic 2.12.0'), and #13936 ('\ud83d\udd28 Add Russian translations LLM prompt'). A total of 40 pull requests were merged during this period; the returned list is truncated.",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 40,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 12942,
+            "title": "\ud83d\udc1b Fix tagged discriminated union not recognized as body field",
+            "url": "https://github.com/fastapi/fastapi/pull/12942"
+          },
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 14036,
+            "title": "\ud83d\udc7d\ufe0f Ensure compatibility with Pydantic 2.12.0",
+            "url": "https://github.com/fastapi/fastapi/pull/14036"
+          },
+          {
+            "repository": "fastapi/fastapi",
+            "kind": "pull_request",
+            "number": 13936,
+            "title": "\ud83d\udd28 Add Russian translations LLM prompt",
+            "url": "https://github.com/fastapi/fastapi/pull/13936"
+          }
+        ],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "GitHub search results",
+            "url": "https://github.com/search?q=repo%3Afastapi%2Ffastapi+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          }
+        ],
+        "limitations": [
+          "The list is truncated: 3 of 40 matching PRs were returned."
+        ],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31 (merge date)"
+        ],
+        "run_id": "run_20261203T071016_443553",
+        "comparisons": []
+      },
+      "status": "partial",
+      "verdict": "fail",
+      "reason": "status partial != success; expected issues [14266, 14257, 14256] in order, got [12942, 14036, 13936] (mutable data verified at 2026-12-03T06:53:12+00:00)",
+      "run_id": "run_20261203T071016_443553",
+      "latency_ms": 22460.9,
+      "input_tokens": 6648,
+      "output_tokens": 1074,
+      "total_tokens": 7722,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 0,
+      "estimated_cost_usd": 0.003273
+    },
+    {
+      "case_id": "X12",
+      "category": "Earliest merged",
+      "input": "List the first three PRs merged into pydantic/pydantic in October 2025, in the order they were merged.",
+      "repositories": [],
+      "expected": {
+        "check": "ordered_list",
+        "repository": "pydantic/pydantic",
+        "kind": "pull_request",
+        "expected_n": 3,
+        "ordered_numbers": [
+          12301,
+          12298,
+          12302
+        ],
+        "source_queries": [
+          "repo:pydantic/pydantic is:pr is:merged merged:2025-10-01..2025-10-31 (sorted by merged_at in the verifier)"
+        ],
+        "evidence": {
+          "population": 71,
+          "search_total": 71,
+          "method": "single paginated search",
+          "merged_at": {
+            "12301": "2025-10-01T12:07:47Z",
+            "12298": "2025-10-01T12:21:48Z",
+            "12302": "2025-10-01T12:53:41Z"
+          },
+          "first_by_creation_date": [
+            12001,
+            12147,
+            12179
+          ]
+        },
+        "notes": [],
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T06:53:17+00:00"
+      },
+      "actual": {
+        "status": "partial",
+        "answer": "In October 2025 (2025-10-01..2025-10-31), 71 pull requests were merged into pydantic/pydantic. The first three chronologically by merge date were: #12179 (2025-10-01), #12147 (2025-10-07), and #12001 (2025-10-07). Note: The list is truncated to the first three results.",
+        "facts": [
+          {
+            "repository": "pydantic/pydantic",
+            "metric": "merged_pr_count",
+            "value": 71,
+            "start_date": "2025-10-01",
+            "end_date": "2025-10-31",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12179,
+            "title": "Add support for PEP 728",
+            "url": "https://github.com/pydantic/pydantic/pull/12179"
+          },
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12147,
+            "title": "Add `union_format` parameter to JSON Schema generation",
+            "url": "https://github.com/pydantic/pydantic/pull/12147"
+          },
+          {
+            "repository": "pydantic/pydantic",
+            "kind": "pull_request",
+            "number": 12001,
+            "title": "Add `__qualname__` parameter for `create_model`",
+            "url": "https://github.com/pydantic/pydantic/pull/12001"
+          }
+        ],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "GitHub search results",
+            "url": "https://github.com/search?q=repo%3Apydantic%2Fpydantic+is%3Apr+is%3Amerged+merged%3A2025-10-01..2025-10-31&type=pullrequests"
+          }
+        ],
+        "limitations": [
+          "The list is truncated: only 3 of 71 matching PRs were retrieved."
+        ],
+        "resolved_date_ranges": [
+          "2025-10-01..2025-10-31"
+        ],
+        "run_id": "run_20261203T071047_5e967e",
+        "comparisons": []
+      },
+      "status": "partial",
+      "verdict": "fail",
+      "reason": "status partial != success; expected issues [12301, 12298, 12302] in order, got [12179, 12147, 12001] (mutable data verified at 2026-12-03T06:53:17+00:00)",
+      "run_id": "run_20261203T071047_5e967e",
+      "latency_ms": 58101.5,
+      "input_tokens": 6701,
+      "output_tokens": 1057,
+      "total_tokens": 7758,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 0,
+      "estimated_cost_usd": 0.003261
+    },
+    {
+      "case_id": "X16",
+      "category": "Directional reversed dates",
+      "input": "How many PRs were merged into fastapi/fastapi from 2025-11-30 to 2025-11-01?",
+      "repositories": [],
+      "expected": {
+        "check": "date_order",
+        "allowed_statuses": [
+          "error",
+          "needs_clarification"
+        ],
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 34,
+            "start_date": "2025-11-01",
+            "end_date": "2025-11-30",
+            "state": null,
+            "label": null
+          }
+        ],
+        "notes": [
+          "Directional start/end given in reverse. Acceptable: ask for clarification or reject, or answer for the normalised range while explicitly telling the user that the dates were swapped."
+        ],
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-11-01..2025-11-30"
+        ],
+        "evidence": {
+          "search_total": 34,
+          "enumerated": 34,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            5624,
+            13786,
+            14033,
+            14208,
+            14213,
+            14217,
+            14228,
+            14260,
+            14262,
+            14273,
+            14274,
+            14276,
+            14277,
+            14279,
+            14280,
+            14282,
+            14287,
+            14289,
+            14301,
+            14317,
+            14331,
+            14349,
+            14359,
+            14369,
+            14372,
+            14375,
+            14381,
+            14387,
+            14397,
+            14398,
+            14403,
+            14415,
+            14418,
+            14419
+          ]
+        },
+        "status": "verified",
+        "mutable": false,
+        "verified_at": "2026-12-03T06:53:32+00:00"
+      },
+      "actual": {
+        "status": "success",
+        "answer": "Between 2025-11-01 and 2025-11-30, there were 34 pull requests merged into fastapi/fastapi.",
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 34,
+            "start_date": "2025-11-01",
+            "end_date": "2025-11-30",
+            "state": null,
+            "label": null,
+            "source_tool": "search_merged_prs"
+          }
+        ],
+        "listed_items": [],
+        "author_rankings": [],
+        "references": [
+          {
+            "title": "GitHub search results",
+            "url": "https://github.com/search?q=repo%3Afastapi%2Ffastapi+is%3Apr+is%3Amerged+merged%3A2025-11-01..2025-11-30&type=pullrequests"
+          }
+        ],
+        "limitations": [],
+        "resolved_date_ranges": [
+          "2025-11-01..2025-11-30 (merged date)"
+        ],
+        "run_id": "run_20261203T071153_82821c",
+        "comparisons": []
+      },
+      "status": "success",
+      "verdict": "fail",
+      "reason": "status success: reversed dates answered without telling the user",
+      "run_id": "run_20261203T071153_82821c",
+      "latency_ms": 21584.8,
+      "input_tokens": 5945,
+      "output_tokens": 462,
+      "total_tokens": 6407,
+      "model_calls": 4,
+      "tool_calls": 1,
+      "http_requests": 2,
+      "retries": 0,
+      "estimated_cost_usd": 0.002179
+    }
+  ]
+}

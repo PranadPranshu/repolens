@@ -108,3 +108,22 @@ The author also found the start times misleading. They were UTC, but the run lis
 These are display fixes in `app.py` only. The agent, the logs and the Phase 1 evaluation results are unchanged, and the `phase1-baseline` tag still points to the original version.
 
 The trace table in Run Explorer is a read-only table, so clicking a row does nothing. Only model and tool events had expandable details, which left `run_started`, `run_completed` and the HTTP events with no way to see their full data. An "Inspect any step" picker was added under the table to show the full logged data for any event by its sequence number.
+
+## 2026-12-03 — Phase 2, Milestone 1: investigation (agent unchanged)
+
+The full write-up is in `docs/phase1_extended_investigation.md`. The agent source files are identical to `phase1-baseline`.
+
+**What was added:**
+- An 18-question exploratory suite: `evaluation/cases_extended.json`.
+- Its ground truth from `verify_cases.py --suite extended` (82 GitHub requests, all verified).
+- `evaluate.py --suite extended`. It writes results to `results/extended/phase1/` and logs to `logs/extended/phase1/`.
+- `evaluate.py --rescore [--corrected]`, which re-scores saved answers and writes a separate copy.
+- `evaluation/criteria_corrections.json`, covering case 19 only.
+
+**Results:**
+- Exploratory suite: 15/18 as first scored, 16/18 after a scoring fix (below).
+- Baseline re-scored with the current rules: 18/22, unchanged, which confirms the new scoring code does not alter baseline verdicts. With the corrected case 19 criterion: 19/22.
+
+**Scoring defect of my own.** The new `date_order` check kept the generic "needs a successful tool call" rule. X17, where the agent correctly asked for clarification, therefore failed. The check was fixed, a test was added, and the saved answers were re-scored (`eval_20261203T065404Z_rescored.json`). The original results file is unchanged.
+
+**Main finding.** "First/last merged" list questions were wrong in 6 of 8 live runs (X11, X12, plus three repeats each). List mode selects the earliest-*created* PRs, and the model presents them as merge-ordered.

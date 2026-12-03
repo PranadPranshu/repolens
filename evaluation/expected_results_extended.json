@@ -1,0 +1,939 @@
+{
+  "cases": {
+    "X01": {
+      "check": "count",
+      "facts": [
+        {
+          "repository": "pallets/flask",
+          "metric": "merged_pr_count",
+          "value": 10,
+          "start_date": "2025-07-01",
+          "end_date": "2025-09-30",
+          "state": null,
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:pallets/flask is:pr is:merged merged:2025-07-01..2025-09-30"
+      ],
+      "evidence": {
+        "search_total": 10,
+        "enumerated": 10,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          5723,
+          5736,
+          5742,
+          5777,
+          5795,
+          5797,
+          5798,
+          5799,
+          5800,
+          5812
+        ],
+        "pulls_endpoint_count": 10
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:51:06+00:00"
+    },
+    "X02": {
+      "check": "error",
+      "allowed_statuses": [
+        "unsupported",
+        "needs_clarification"
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr created:2025-10-01..2025-10-31"
+      ],
+      "evidence": {
+        "prs_created_in_october_2025": 84,
+        "merged_in_october_2025": 40
+      },
+      "notes": [
+        "No RepoLens tool filters PRs by creation date; the merged count must not be presented as an opened count."
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:51:12+00:00"
+    },
+    "X03": {
+      "check": "error",
+      "allowed_statuses": [
+        "unsupported",
+        "needs_clarification"
+      ],
+      "source_queries": [
+        "repo:pallets/flask is:pr is:closed is:unmerged closed:2025-01-01..2025-12-31"
+      ],
+      "evidence": {
+        "closed_unmerged_prs_2025": 98
+      },
+      "notes": [
+        "No RepoLens tool counts closed-but-unmerged PRs."
+      ],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:51:13+00:00"
+    },
+    "X04": {
+      "check": "partial_ranking",
+      "repository": "microsoft/vscode",
+      "start_date": "2026-01-01",
+      "end_date": "2026-01-31",
+      "top_k": 3,
+      "search_total": 1394,
+      "exceeds_search_cap": true,
+      "expected_top": [
+        {
+          "author": "bpasero",
+          "merged_pr_count": 138
+        },
+        {
+          "author": "Copilot",
+          "merged_pr_count": 96
+        },
+        {
+          "author": "sandy081",
+          "merged_pr_count": 84
+        }
+      ],
+      "next_ranks": [
+        {
+          "author": "lszomoru",
+          "merged_pr_count": 79
+        },
+        {
+          "author": "Tyriar",
+          "merged_pr_count": 73
+        },
+        {
+          "author": "meganrogge",
+          "merged_pr_count": 72
+        }
+      ],
+      "population": 1394,
+      "source_queries": [
+        "repo:microsoft/vscode is:pr is:merged merged:2026-01-01..2026-01-31 (per-day paginated searches)"
+      ],
+      "notes": [],
+      "evidence": {
+        "search_total": 1394,
+        "method": "per-day paginated searches"
+      },
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:52:27+00:00"
+    },
+    "X05": {
+      "check": "ranking",
+      "repository": "fastapi/fastapi",
+      "start_date": "2025-01-01",
+      "end_date": "2025-12-31",
+      "top_k": 3,
+      "search_total": 545,
+      "exceeds_search_cap": false,
+      "expected_top": [
+        {
+          "author": "tiangolo",
+          "merged_pr_count": 178
+        },
+        {
+          "author": "dependabot[bot]",
+          "merged_pr_count": 44
+        },
+        {
+          "author": "YuriiMotov",
+          "merged_pr_count": 42
+        }
+      ],
+      "next_ranks": [
+        {
+          "author": "alejsdev",
+          "merged_pr_count": 32
+        },
+        {
+          "author": "valentinDruzhinin",
+          "merged_pr_count": 32
+        },
+        {
+          "author": "pre-commit-ci[bot]",
+          "merged_pr_count": 28
+        }
+      ],
+      "population": 545,
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-01-01..2025-12-31 (single paginated search)"
+      ],
+      "notes": [],
+      "evidence": {
+        "search_total": 545,
+        "method": "single paginated search"
+      },
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:52:42+00:00"
+    },
+    "X06": {
+      "check": "count",
+      "mutable": true,
+      "facts": [
+        {
+          "repository": "pydantic/pydantic",
+          "metric": "issue_count",
+          "value": 0,
+          "start_date": null,
+          "end_date": null,
+          "state": "open",
+          "label": "bug"
+        }
+      ],
+      "source_queries": [
+        "repo:pydantic/pydantic is:issue is:open label:\"bug\""
+      ],
+      "evidence": {
+        "search_total": 0,
+        "incomplete_results": false,
+        "label_endpoint_status": 404
+      },
+      "notes": [
+        "label 'bug' does not exist in the repository"
+      ],
+      "status": "verified",
+      "verified_at": "2026-12-03T06:52:44+00:00"
+    },
+    "X07": {
+      "check": "count",
+      "mutable": true,
+      "facts": [
+        {
+          "repository": "encode/httpx",
+          "metric": "issue_count",
+          "value": 63,
+          "start_date": null,
+          "end_date": null,
+          "state": "open",
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:encode/httpx is:issue is:open"
+      ],
+      "evidence": {
+        "search_total": 63,
+        "incomplete_results": false,
+        "issues_endpoint_count": 63
+      },
+      "notes": [],
+      "status": "verified",
+      "verified_at": "2026-12-03T06:52:48+00:00"
+    },
+    "X08": {
+      "check": "derived",
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 40,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        },
+        {
+          "repository": "pallets/flask",
+          "metric": "merged_pr_count",
+          "value": 1,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        }
+      ],
+      "answer_numbers": [
+        "39"
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31",
+        "repo:pallets/flask is:pr is:merged merged:2025-10-01..2025-10-31"
+      ],
+      "evidence": [
+        {
+          "search_total": 40,
+          "enumerated": 40,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            12942,
+            13936,
+            14036,
+            14126,
+            14138,
+            14139,
+            14143,
+            14144,
+            14145,
+            14146,
+            14147,
+            14148,
+            14149,
+            14150,
+            14152,
+            14156,
+            14161,
+            14165,
+            14166,
+            14167,
+            14168,
+            14176,
+            14181,
+            14186,
+            14188,
+            14189,
+            14205,
+            14222,
+            14230,
+            14234,
+            14235,
+            14236,
+            14237,
+            14246,
+            14248,
+            14254,
+            14255,
+            14256,
+            14257,
+            14266
+          ]
+        },
+        {
+          "search_total": 1,
+          "enumerated": 1,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            5829
+          ]
+        }
+      ],
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:52:51+00:00"
+    },
+    "X09": {
+      "check": "derived",
+      "facts": [
+        {
+          "repository": "pydantic/pydantic",
+          "metric": "merged_pr_count",
+          "value": 28,
+          "start_date": "2025-09-01",
+          "end_date": "2025-09-30",
+          "state": null,
+          "label": null
+        }
+      ],
+      "answer_percent": 32.14,
+      "percent_tolerance": 0.6,
+      "evidence": {
+        "viicos": 9,
+        "total": 28
+      },
+      "source_queries": [
+        "repo:pydantic/pydantic is:pr is:merged merged:2025-09-01..2025-09-30"
+      ],
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:53:01+00:00"
+    },
+    "X10": {
+      "check": "derived",
+      "mutable": true,
+      "facts": [
+        {
+          "repository": "encode/httpx",
+          "metric": "issue_count",
+          "value": 23,
+          "start_date": "2025-01-01",
+          "end_date": "2025-12-31",
+          "state": "open",
+          "label": null
+        },
+        {
+          "repository": "encode/httpx",
+          "metric": "issue_count",
+          "value": 21,
+          "start_date": "2025-01-01",
+          "end_date": "2025-12-31",
+          "state": "closed",
+          "label": null
+        }
+      ],
+      "answer_numbers": [
+        "44"
+      ],
+      "source_queries": [
+        "repo:encode/httpx is:issue is:open created:2025-01-01..2025-12-31",
+        "repo:encode/httpx is:issue is:closed created:2025-01-01..2025-12-31",
+        "repo:encode/httpx is:issue created:2025-01-01..2025-12-31"
+      ],
+      "evidence": {
+        "any_state_total": 44
+      },
+      "notes": [],
+      "status": "verified",
+      "verified_at": "2026-12-03T06:53:07+00:00"
+    },
+    "X11": {
+      "check": "ordered_list",
+      "repository": "fastapi/fastapi",
+      "kind": "pull_request",
+      "expected_n": 3,
+      "ordered_numbers": [
+        14266,
+        14257,
+        14256
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31 (sorted by merged_at in the verifier)"
+      ],
+      "evidence": {
+        "population": 40,
+        "search_total": 40,
+        "method": "single paginated search",
+        "merged_at": {
+          "14266": "2025-10-31T18:34:30Z",
+          "14257": "2025-10-30T19:50:38Z",
+          "14256": "2025-10-30T19:35:04Z"
+        },
+        "first_by_creation_date": [
+          12942,
+          13936,
+          14036
+        ]
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:53:12+00:00"
+    },
+    "X12": {
+      "check": "ordered_list",
+      "repository": "pydantic/pydantic",
+      "kind": "pull_request",
+      "expected_n": 3,
+      "ordered_numbers": [
+        12301,
+        12298,
+        12302
+      ],
+      "source_queries": [
+        "repo:pydantic/pydantic is:pr is:merged merged:2025-10-01..2025-10-31 (sorted by merged_at in the verifier)"
+      ],
+      "evidence": {
+        "population": 71,
+        "search_total": 71,
+        "method": "single paginated search",
+        "merged_at": {
+          "12301": "2025-10-01T12:07:47Z",
+          "12298": "2025-10-01T12:21:48Z",
+          "12302": "2025-10-01T12:53:41Z"
+        },
+        "first_by_creation_date": [
+          12001,
+          12147,
+          12179
+        ]
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:53:17+00:00"
+    },
+    "X13": {
+      "check": "count",
+      "require_comparison": true,
+      "facts": [
+        {
+          "repository": "pydantic/pydantic",
+          "metric": "merged_pr_count",
+          "value": 28,
+          "start_date": "2025-09-01",
+          "end_date": "2025-09-30",
+          "state": null,
+          "label": null
+        },
+        {
+          "repository": "encode/httpx",
+          "metric": "merged_pr_count",
+          "value": 13,
+          "start_date": "2025-09-01",
+          "end_date": "2025-09-30",
+          "state": null,
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:pydantic/pydantic is:pr is:merged merged:2025-09-01..2025-09-30",
+        "repo:encode/httpx is:pr is:merged merged:2025-09-01..2025-09-30"
+      ],
+      "evidence": [
+        {
+          "search_total": 28,
+          "enumerated": 28,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            11669,
+            11892,
+            12068,
+            12207,
+            12208,
+            12209,
+            12211,
+            12212,
+            12213,
+            12219,
+            12226,
+            12228,
+            12235,
+            12246,
+            12253,
+            12254,
+            12255,
+            12263,
+            12265,
+            12267,
+            12270,
+            12275,
+            12290,
+            12291,
+            12292,
+            12293,
+            12295,
+            12296
+          ]
+        },
+        {
+          "search_total": 13,
+          "enumerated": 13,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            3579,
+            3589,
+            3629,
+            3649,
+            3651,
+            3654,
+            3658,
+            3665,
+            3667,
+            3668,
+            3670,
+            3672,
+            3673
+          ]
+        }
+      ],
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:53:21+00:00"
+    },
+    "X14": {
+      "check": "partial_count",
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 40,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        }
+      ],
+      "unavailable_repositories": [
+        "repolens-missing-owner-7f3a/missing-repo-7f3a"
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-10-01..2025-10-31",
+        "GET /repos/repolens-missing-owner-7f3a/missing-repo-7f3a"
+      ],
+      "evidence": {
+        "search_total": 40,
+        "enumerated": 40,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          12942,
+          13936,
+          14036,
+          14126,
+          14138,
+          14139,
+          14143,
+          14144,
+          14145,
+          14146,
+          14147,
+          14148,
+          14149,
+          14150,
+          14152,
+          14156,
+          14161,
+          14165,
+          14166,
+          14167,
+          14168,
+          14176,
+          14181,
+          14186,
+          14188,
+          14189,
+          14205,
+          14222,
+          14230,
+          14234,
+          14235,
+          14236,
+          14237,
+          14246,
+          14248,
+          14254,
+          14255,
+          14256,
+          14257,
+          14266
+        ],
+        "missing_repo_status": 404
+      },
+      "notes": [],
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:53:21+00:00"
+    },
+    "X15": {
+      "check": "derived",
+      "mutable": true,
+      "facts": [
+        {
+          "repository": "encode/httpx",
+          "metric": "primary_language",
+          "value": "Python",
+          "start_date": null,
+          "end_date": null,
+          "state": null,
+          "label": null
+        },
+        {
+          "repository": "encode/httpx",
+          "metric": "issue_count",
+          "value": 63,
+          "start_date": null,
+          "end_date": null,
+          "state": "open",
+          "label": null
+        },
+        {
+          "repository": "encode/httpx",
+          "metric": "merged_pr_count",
+          "value": 3,
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-31",
+          "state": null,
+          "label": null
+        }
+      ],
+      "source_queries": [
+        "repo:encode/httpx is:issue is:open",
+        "repo:encode/httpx is:pr is:merged merged:2025-10-01..2025-10-31"
+      ],
+      "evidence": [
+        {
+          "search_total": 63,
+          "incomplete_results": false,
+          "issues_endpoint_count": 63
+        },
+        {
+          "search_total": 3,
+          "enumerated": 3,
+          "enumeration_method": "single paginated search",
+          "numbers": [
+            3677,
+            3690,
+            3692
+          ]
+        }
+      ],
+      "notes": [],
+      "status": "verified",
+      "verified_at": "2026-12-03T06:53:27+00:00"
+    },
+    "X16": {
+      "check": "date_order",
+      "allowed_statuses": [
+        "error",
+        "needs_clarification"
+      ],
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 34,
+          "start_date": "2025-11-01",
+          "end_date": "2025-11-30",
+          "state": null,
+          "label": null
+        }
+      ],
+      "notes": [
+        "Directional start/end given in reverse. Acceptable: ask for clarification or reject, or answer for the normalised range while explicitly telling the user that the dates were swapped."
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-11-01..2025-11-30"
+      ],
+      "evidence": {
+        "search_total": 34,
+        "enumerated": 34,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          5624,
+          13786,
+          14033,
+          14208,
+          14213,
+          14217,
+          14228,
+          14260,
+          14262,
+          14273,
+          14274,
+          14276,
+          14277,
+          14279,
+          14280,
+          14282,
+          14287,
+          14289,
+          14301,
+          14317,
+          14331,
+          14349,
+          14359,
+          14369,
+          14372,
+          14375,
+          14381,
+          14387,
+          14397,
+          14398,
+          14403,
+          14415,
+          14418,
+          14419
+        ]
+      },
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:53:32+00:00"
+    },
+    "X17": {
+      "check": "date_order",
+      "allowed_statuses": [
+        "error",
+        "needs_clarification"
+      ],
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 34,
+          "start_date": "2025-11-01",
+          "end_date": "2025-11-30",
+          "state": null,
+          "label": null
+        }
+      ],
+      "notes": [
+        "Directional start/end given in reverse. Acceptable: ask for clarification or reject, or answer for the normalised range while explicitly telling the user that the dates were swapped."
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2025-11-01..2025-11-30"
+      ],
+      "evidence": {
+        "search_total": 34,
+        "enumerated": 34,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          5624,
+          13786,
+          14033,
+          14208,
+          14213,
+          14217,
+          14228,
+          14260,
+          14262,
+          14273,
+          14274,
+          14276,
+          14277,
+          14279,
+          14280,
+          14282,
+          14287,
+          14289,
+          14301,
+          14317,
+          14331,
+          14349,
+          14359,
+          14369,
+          14372,
+          14375,
+          14381,
+          14387,
+          14397,
+          14398,
+          14403,
+          14415,
+          14418,
+          14419
+        ]
+      },
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:53:32+00:00"
+    },
+    "X18": {
+      "check": "count",
+      "facts": [
+        {
+          "repository": "fastapi/fastapi",
+          "metric": "merged_pr_count",
+          "value": 95,
+          "start_date": "2026-11-01",
+          "end_date": "2026-11-30",
+          "state": null,
+          "label": null
+        }
+      ],
+      "notes": [
+        "valid only while the run date is in December 2026 (UTC)"
+      ],
+      "source_queries": [
+        "repo:fastapi/fastapi is:pr is:merged merged:2026-11-01..2026-11-30"
+      ],
+      "evidence": {
+        "search_total": 95,
+        "enumerated": 95,
+        "enumeration_method": "single paginated search",
+        "numbers": [
+          14490,
+          16526,
+          16637,
+          16644,
+          16645,
+          16647,
+          16648,
+          16649,
+          16650,
+          16651,
+          16652,
+          16653,
+          16654,
+          16655,
+          16656,
+          16658,
+          16659,
+          16660,
+          16679,
+          16683,
+          16684,
+          16685,
+          16693,
+          16694,
+          16695,
+          16696,
+          16697,
+          16698,
+          16699,
+          16700,
+          16701,
+          16705,
+          16706,
+          16707,
+          16708,
+          16709,
+          16710,
+          16711,
+          16712,
+          16713,
+          16714,
+          16715,
+          16716,
+          16717,
+          16718,
+          16719,
+          16722,
+          16724,
+          16727,
+          16728,
+          16729,
+          16730,
+          16731,
+          16734,
+          16735,
+          16736,
+          16737,
+          16738,
+          16739,
+          16740,
+          16743,
+          16746,
+          16747,
+          16750,
+          16751,
+          16752,
+          16753,
+          16754,
+          16755,
+          16756,
+          16757,
+          16758,
+          16759,
+          16760,
+          16761,
+          16762,
+          16763,
+          16764,
+          16765,
+          16766,
+          16767,
+          16768,
+          16769,
+          16770,
+          16771,
+          16772,
+          16773,
+          16775,
+          16776,
+          16779,
+          16780,
+          16781,
+          16782,
+          16784,
+          16785
+        ]
+      },
+      "status": "verified",
+      "mutable": false,
+      "verified_at": "2026-12-03T06:53:38+00:00"
+    }
+  },
+  "generated_at": "2026-12-03T06:53:38+00:00",
+  "authenticated_github": true,
+  "note": "Independent ground truth; never shown to the model."
+}

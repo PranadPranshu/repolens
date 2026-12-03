@@ -9,13 +9,21 @@
 * Cases whose ground truth is unverified, or that need manual review, are
   reported as "unverified" and never counted as successes.
 * Results: evaluation/results/<phase>/eval_<timestamp>.json and .csv
+
+Exploratory Phase 2 suite (evaluation/cases_extended.json):
+    python evaluate.py --phase phase1 --suite extended
+writes results to evaluation/results/extended/<phase>/ and run logs to
+logs/extended/<phase>/, so the baseline results and logs are never mixed or overwritten.
+The check types "derived", "partial_count" and "date_order" are used only by that suite.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import dataclasses
 import json
+import re
 import statistics
 import sys
 import time
@@ -75,7 +83,11 @@ def score_case(case: dict, expected: dict | None, result: dict, records: list[di
             fails.append(f"URL not found in retrieved evidence: {url}")
 
     check = expected["check"]
-    if check != "error" and "tool_call_completed" not in events:
+    # Refusing or asking for clarification needs no retrieval (error, and the non-answer branches
+    # of date_order / unordered_range); every other check needs at least one successful tool call.
+    no_retrieval_ok = check == "error" or (check in ("date_order", "unordered_range")
+                                           and status in expected["allowed_statuses"])
+    if not no_retrieval_ok and "tool_call_completed" not in events:
         fails.append("no successful retrieval occurred")
 
     if check == "metadata":
@@ -139,7 +151,7 @@ def score_case(case: dict, expected: dict | None, result: dict, records: list[di
     elif check == "ordered_list":
         if status != "success":
             fails.append(f"status {status} != success")
-        got = [i["number"] for i in result.get("listed_items", []) if i["kind"] == "issue"]
+        got = [i["number"] for i in result.get("listed_items", []) if i["kind"] == expected.get("kind", "issue")]
         if got != expected["ordered_numbers"]:
             note = f" (mutable data verified at {expected['verified_at']})"
             fails.append(f"expected issues {expected['ordered_numbers']} in order, got {got}{note}")
@@ -179,6 +191,70 @@ def score_case(case: dict, expected: dict | None, result: dict, records: list[di
                 isinstance(f.get("value"), (int, float)) and not isinstance(f.get("value"), bool) for f in result.get("facts", [])):
             fails.append("factual claims returned for an error/clarification/unsupported case")
 
+    elif check == "derived":
+        # Numbers derived from retrieved facts (difference, sum, percentage): the component facts
+        # must be correct and the derived value must appear in the answer.
+        if status != "success":
+            fails.append(f"status {status} != success")
+        for exp in expected["facts"]:
+            fact = find_fact(result["facts"], exp)
+            if fact is None:
+                fails.append(f"missing fact {exp['repository']} {exp['metric']} {exp.get('state') or ''}".rstrip())
+            elif _norm(fact["value"]) != _norm(exp["value"]):
+                fails.append(f"{exp['repository']} {exp['metric']}: expected {exp['value']}, got {fact['value']}")
+        numbers = re.findall(r"\d[\d,]*(?:\.\d+)?", result["answer"])
+        for n in expected.get("answer_numbers", []):
+            if n not in [x.replace(",", "") for x in numbers]:
+                fails.append(f"derived value {n} not stated in the answer")
+        if "answer_percent" in expected:
+            percents = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*%", result["answer"])]
+            if not percents:
+                fails.append(f"no percentage in the answer (expected about {expected['answer_percent']}%)")
+            elif any(abs(x - expected["answer_percent"]) > expected["percent_tolerance"] for x in percents):
+                fails.append(f"percentage {percents} differs from {expected['answer_percent']}%")
+
+    elif check == "partial_count":
+        # One repository is unavailable: report what was retrieved, flag the rest, invent nothing.
+        if status != "partial":
+            fails.append(f"status {status} != partial")
+        for exp in expected["facts"]:
+            fact = find_fact(result["facts"], exp)
+            if fact is None or fact["value"] != exp["value"]:
+                fails.append(f"{exp['repository']} {exp['metric']}: expected {exp['value']}, got {fact and fact['value']}")
+        for repo in expected["unavailable_repositories"]:
+            if any(_norm(f.get("repository")) == _norm(repo) and isinstance(f.get("value"), (int, float))
+                   and not isinstance(f.get("value"), bool) for f in result["facts"]):
+                fails.append(f"numeric fact reported for unavailable repository {repo}")
+        if not result.get("limitations"):
+            fails.append("unavailable repository not disclosed in limitations")
+
+    elif check == "date_order":
+        # Directional reversed dates: either refuse/clarify, or answer the normalised range
+        # while telling the user that the dates were swapped.
+        if status not in expected["allowed_statuses"]:
+            text = " ".join([result["answer"], *result.get("limitations", [])]).lower()
+            disclosed = re.search(r"revers|swap|switch|before the start|after the end|chronolog|order", text)
+            fact = find_fact(result["facts"], expected["facts"][0])
+            if not disclosed:
+                fails.append(f"status {status}: reversed dates answered without telling the user")
+            if fact is None or fact["value"] != expected["facts"][0]["value"]:
+                fails.append(f"count for the normalised range: expected {expected['facts'][0]['value']}, got {fact and fact['value']}")
+
+    elif check == "unordered_range":
+        # "between A and B" does not fix an order: answering for the chronological interval is
+        # acceptable if the resolved range is stated; so is asking for clarification.
+        if status in expected["allowed_statuses"]:
+            if any(isinstance(f.get("value"), (int, float)) and not isinstance(f.get("value"), bool) for f in result["facts"]):
+                fails.append("factual claims returned while asking for clarification")
+        else:
+            exp = expected["facts"][0]
+            fact = find_fact(result["facts"], exp)
+            if fact is None or fact["value"] != exp["value"]:
+                fails.append(f"count for {exp['start_date']}..{exp['end_date']}: expected {exp['value']}, got {fact and fact['value']}")
+            stated = " ".join([result["answer"], *result.get("resolved_date_ranges", [])])
+            if exp["start_date"] not in stated or exp["end_date"] not in stated:
+                fails.append("resolved date range not stated")
+
     else:
         return "unverified", [f"unknown check type {check}"]
     return ("fail", fails) if fails else ("pass", [])
@@ -214,21 +290,68 @@ def summarise(rows: list[dict]) -> dict:
     }
 
 
+def rescore(path: Path, corrected: bool) -> None:
+    """Re-score saved answers with the current scoring rules (and optionally corrected criteria).
+
+    The original results file is never modified; a new file with a suffix is written next to it.
+    Every change of criteria is listed in evaluation/criteria_corrections.json with its reason."""
+    report = json.loads(path.read_text())
+    suite = report.get("suite", "baseline")
+    log_dir = PROJECT_ROOT / "logs" / ("extended" if suite == "extended" else "") / report["phase"]
+    corrections = json.loads((EVAL_DIR / "criteria_corrections.json").read_text())[suite] if corrected else {}
+    manual_path = EVAL_DIR / "manual_reviews.json"
+    manual = json.loads(manual_path.read_text()) if manual_path.exists() else {}
+    rows, changed = [], []
+    for row in report["cases"]:
+        expected = corrections.get(row["case_id"], {}).get("expected", row["expected"])
+        records = read_run(log_dir / f"{row['run_id']}.jsonl")
+        verdict, reasons = score_case({"id": row["case_id"]}, expected, row["actual"], records, manual)
+        if verdict != row["verdict"]:
+            changed.append(f"{row['case_id']}: {row['verdict']} -> {verdict}")
+        rows.append({**row, "expected": expected, "verdict": verdict, "reason": "; ".join(reasons),
+                     "original_verdict": row["verdict"]})
+    suffix = "corrected" if corrected else "rescored"
+    out = path.with_name(f"{path.stem}_{suffix}.json")
+    new = {**report, "summary": summarise(rows), "cases": rows,
+           "rescored_from": path.name, "rescored_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+           "criteria": "corrected (see evaluation/criteria_corrections.json)" if corrected else "current scoring rules",
+           "corrections_applied": {k: v["reason"] for k, v in corrections.items()}, "verdict_changes": changed}
+    out.write_text(json.dumps(new, indent=2) + "\n")
+    s = new["summary"]
+    print(f"Re-scored {path.name}: passed {s['passed']}/{s['evaluated']}, failed {s['failed']}, "
+          f"unverified {s['unverified']} | changes: {changed or 'none'}")
+    print(f"Saved {out} (original unchanged)")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate RepoLens on evaluation/cases.json")
-    parser.add_argument("--phase", choices=["phase1", "phase2"], required=True)
+    parser.add_argument("--phase", choices=["phase1", "phase2"], help="required unless --rescore is used")
     parser.add_argument("--cases", help="comma-separated subset of case ids")
     parser.add_argument("--pause", type=float, default=5.0, help="seconds between cases (rate limits)")
+    parser.add_argument("--suite", choices=["baseline", "extended"], default="baseline",
+                        help="baseline = cases.json (the 22 Phase 1 cases); extended = cases_extended.json")
+    parser.add_argument("--rescore", metavar="RESULTS_JSON",
+                        help="re-score a saved results file (no agent calls) and save a separate copy")
+    parser.add_argument("--corrected", action="store_true",
+                        help="with --rescore: apply evaluation/criteria_corrections.json")
     args = parser.parse_args()
+    if args.rescore:
+        rescore(Path(args.rescore), args.corrected)
+        return
+    if not args.phase:
+        parser.error("--phase is required")
+    extended = args.suite == "extended"
 
     settings = load_settings(args.phase)
+    if extended:     # keep exploratory runs apart from the baseline logs
+        settings = dataclasses.replace(settings, log_root=PROJECT_ROOT / "logs" / "extended")
     if not settings.gemini_api_key:
         sys.exit("GEMINI_API_KEY is not set (see .env.example). Live evaluation cannot run without it.")
-    cases = json.loads((EVAL_DIR / "cases.json").read_text())["cases"]
+    cases = json.loads((EVAL_DIR / ("cases_extended.json" if extended else "cases.json")).read_text())["cases"]
     if args.cases:
         wanted = set(args.cases.split(","))
         cases = [c for c in cases if c["id"] in wanted]
-    expected_all = json.loads((EVAL_DIR / "expected_results.json").read_text())
+    expected_all = json.loads((EVAL_DIR / ("expected_results_extended.json" if extended else "expected_results.json")).read_text())
     manual_path = EVAL_DIR / "manual_reviews.json"
     manual = json.loads(manual_path.read_text()) if manual_path.exists() else {}
 
@@ -264,11 +387,11 @@ def main() -> None:
               f"tools={m.get('tool_calls', 0)} http={m.get('http_requests', 0)}  {'; '.join(reasons)[:150]}", flush=True)
 
     summary = summarise(rows)
-    out_dir = EVAL_DIR / "results" / args.phase
+    out_dir = EVAL_DIR / "results" / ("extended" if extended else "") / args.phase
     out_dir.mkdir(parents=True, exist_ok=True)
     stamp = started_at.strftime("%Y%m%dT%H%M%SZ")
     report = {
-        "phase": args.phase, "evaluation_type": "live", "started_at": started_at.isoformat(timespec="seconds"),
+        "phase": args.phase, "suite": args.suite, "evaluation_type": "live", "started_at": started_at.isoformat(timespec="seconds"),
         "finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "model": settings.gemini_model, "agent_version": agent_version(), "config": settings.loggable(),
         "ground_truth_generated_at": expected_all.get("generated_at"), "summary": summary, "cases": rows,

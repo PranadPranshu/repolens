@@ -19,6 +19,8 @@ from logger import read_run
 
 st.set_page_config(page_title="RepoLens", layout="wide")
 PHASES = ["phase1", "phase2"]
+# Exploratory suite (evaluation/cases_extended.json) keeps its own logs and results folders.
+FOLDERS = PHASES + ["extended/phase1", "extended/phase2"]
 
 
 # ----------------------------------------------------------------- helpers
@@ -170,7 +172,7 @@ def ask_tab() -> None:
 
 
 def explorer_tab() -> None:
-    phase = st.radio("Phase", PHASES, horizontal=True, key="explorer_phase")
+    phase = st.radio("Phase", FOLDERS, horizontal=True, key="explorer_phase")
     log_dir = PROJECT_ROOT / "logs" / phase
     log_dir.mkdir(parents=True, exist_ok=True)
     runs = run_index(str(log_dir), log_signature(log_dir))
@@ -247,10 +249,11 @@ def load_results(phase: str) -> list[Path]:
 
 
 def dashboard_tab() -> None:
-    phase = st.radio("Phase", PHASES, horizontal=True, key="dashboard_phase")
+    phase = st.radio("Phase", FOLDERS, horizontal=True, key="dashboard_phase")
     files = load_results(phase)
     if not files:
-        st.info(f"No evaluation results in evaluation/results/{phase}/ yet. Run `python evaluate.py --phase {phase}`.")
+        command = f"python evaluate.py --phase {phase.split('/')[-1]}" + (" --suite extended" if phase.startswith("extended") else "")
+        st.info(f"No evaluation results in evaluation/results/{phase}/ yet. Run `{command}`.")
         return
     path = st.selectbox("Result file", files, format_func=lambda p: p.name)
     report = json.loads(path.read_text())

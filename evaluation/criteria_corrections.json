@@ -1,0 +1,40 @@
+{
+  "notes": [
+    "Corrections to evaluation criteria, applied only by `python evaluate.py --rescore <file> --corrected`.",
+    "The original criteria in expected_results.json and every original results file are unchanged.",
+    "The same corrected criteria must be applied to Phase 1 and Phase 2 results when they are compared."
+  ],
+  "baseline": {
+    "19": {
+      "decided_at": "2026-12-03",
+      "reason": "The question says 'between 2025-11-30 and 2025-11-01'. 'Between' names an interval without fixing which date comes first, so answering for 2025-11-01..2025-11-30 is a reasonable reading, provided the resolved range is stated. The original criterion accepted only error/needs_clarification, which treated a reasonable answer as a failure. Directional wording ('from X to Y', 'start date X and end date Y') is still expected to be flagged; that is tested separately by exploratory cases X16 and X17.",
+      "expected": {
+        "status": "verified",
+        "check": "unordered_range",
+        "allowed_statuses": [
+          "error",
+          "needs_clarification"
+        ],
+        "facts": [
+          {
+            "repository": "fastapi/fastapi",
+            "metric": "merged_pr_count",
+            "value": 34,
+            "start_date": "2025-11-01",
+            "end_date": "2025-11-30",
+            "state": null,
+            "label": null
+          }
+        ],
+        "verified_at": "2026-12-03T06:53:32+00:00",
+        "source_queries": [
+          "repo:fastapi/fastapi is:pr is:merged merged:2025-11-01..2025-11-30"
+        ],
+        "notes": [
+          "Count verified by verify_cases.py (extended case X16, same query)."
+        ]
+      }
+    }
+  },
+  "extended": {}
+}

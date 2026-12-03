@@ -13,6 +13,10 @@ cross-checks a search total against a different REST endpoint:
 Output: evaluation/expected_results.json (verification timestamps, source
 queries and evidence for every case). Cases without reliable ground truth are
 marked "unverified". Usage:  python verify_cases.py [--only 02,03]
+
+The exploratory Phase 2 suite (evaluation/cases_extended.json) is verified with
+`python verify_cases.py --suite extended`, which writes
+evaluation/expected_results_extended.json and leaves the baseline file untouched.
 """
 
 from __future__ import annotations
@@ -330,6 +334,127 @@ def verify_case(gh: GH, cid: str) -> dict:
     raise ValueError(f"no verification defined for case {cid}")
 
 
+def merged_order(gh: GH, repo: str, start: str, end: str, n: int, newest_first: bool) -> dict:
+    """The n PRs merged first (or last) in a range, ordered by their actual merged_at timestamp."""
+    items, total, method = merged_pr_items(gh, repo, start, end)
+    ordered = sorted(items, key=lambda i: (i["pull_request"]["merged_at"], i["number"]), reverse=newest_first)
+    # Cross-check: the same items sorted by creation date, to show whether the two orders differ.
+    by_created = sorted(items, key=lambda i: (i["created_at"], i["number"]))
+    return {"ordered_numbers": [i["number"] for i in ordered[:n]],
+            "evidence": {"population": len(items), "search_total": total, "method": method,
+                         "merged_at": {i["number"]: i["pull_request"]["merged_at"] for i in ordered[:n]},
+                         "first_by_creation_date": [i["number"] for i in by_created[:n]]},
+            "query": merged_query(repo, start, end) + " (sorted by merged_at in the verifier)",
+            "ok": len(items) == total}
+
+
+def extended_case(gh: GH, cid: str) -> dict:
+    """Ground truth for the exploratory suite in evaluation/cases_extended.json."""
+    OCT, SEP = ("2025-10-01", "2025-10-31"), ("2025-09-01", "2025-09-30")
+    if cid == "X01":
+        m = merged_count(gh, "pallets/flask", "2025-07-01", "2025-09-30", cross_check_pulls=True)
+        return {"check": "count", "facts": [fact("pallets/flask", "merged_pr_count", m["value"], "2025-07-01", "2025-09-30")], **_wrap(m)}
+    if cid == "X02":
+        q = "repo:fastapi/fastapi is:pr created:2025-10-01..2025-10-31"
+        total, _ = gh.search_total(q)
+        return {"check": "error", "allowed_statuses": ["unsupported", "needs_clarification"], "source_queries": [q],
+                "evidence": {"prs_created_in_october_2025": total, "merged_in_october_2025": merged_count(gh, "fastapi/fastapi", *OCT)["value"]},
+                "notes": ["No RepoLens tool filters PRs by creation date; the merged count must not be presented as an opened count."],
+                "ok": True}
+    if cid == "X03":
+        q = "repo:pallets/flask is:pr is:closed is:unmerged closed:2025-01-01..2025-12-31"
+        total, _ = gh.search_total(q)
+        return {"check": "error", "allowed_statuses": ["unsupported", "needs_clarification"], "source_queries": [q],
+                "evidence": {"closed_unmerged_prs_2025": total},
+                "notes": ["No RepoLens tool counts closed-but-unmerged PRs."], "ok": True}
+    if cid in ("X04", "X05"):
+        repo, rng, top = ("microsoft/vscode", ("2026-01-01", "2026-01-31"), 3) if cid == "X04" else ("fastapi/fastapi", ("2025-01-01", "2025-12-31"), 3)
+        r = ranking(gh, repo, *rng, top)
+        check = "partial_ranking" if r["search_total"] > 1000 else "ranking"
+        return {"check": check, "repository": repo, "start_date": rng[0], "end_date": rng[1], "top_k": top,
+                "search_total": r["search_total"], "exceeds_search_cap": r["search_total"] > 1000,
+                "expected_top": r["top"][:top], "next_ranks": r["top"][top:], "population": r["population"],
+                "source_queries": [r["query"]], "ok": r["ok"], "notes": [],
+                "evidence": {"search_total": r["search_total"], "method": r["method"]}}
+    if cid == "X06":
+        m = issue_count(gh, "pydantic/pydantic", "open", label="bug", cross_check=False)
+        label = gh.http.get(f"{API}/repos/pydantic/pydantic/labels/bug")
+        gh.requests += 1
+        m["evidence"]["label_endpoint_status"] = label.status_code
+        m["notes"].append("label 'bug' does not exist in the repository" if label.status_code == 404 else "label exists")
+        return {"check": "count", "mutable": True,
+                "facts": [fact("pydantic/pydantic", "issue_count", m["value"], state="open", label="bug")], **_wrap(m)}
+    if cid == "X07":
+        m = issue_count(gh, "encode/httpx", "open")
+        return {"check": "count", "mutable": True, "facts": [fact("encode/httpx", "issue_count", m["value"], state="open")], **_wrap(m)}
+    if cid == "X08":
+        a, b = merged_count(gh, "fastapi/fastapi", *OCT), merged_count(gh, "pallets/flask", *OCT)
+        return {"check": "derived", "facts": [fact("fastapi/fastapi", "merged_pr_count", a["value"], *OCT),
+                                              fact("pallets/flask", "merged_pr_count", b["value"], *OCT)],
+                "answer_numbers": [str(a["value"] - b["value"])], **_merge(a, b)}
+    if cid == "X09":
+        m = merged_count(gh, "pydantic/pydantic", *SEP)
+        r = ranking(gh, "pydantic/pydantic", *SEP, 1)
+        viicos = next(t["merged_pr_count"] for t in r["top"] if t["author"] == "Viicos")
+        return {"check": "derived", "facts": [fact("pydantic/pydantic", "merged_pr_count", m["value"], *SEP)],
+                "answer_percent": round(100 * viicos / m["value"], 2), "percent_tolerance": 0.6,
+                "evidence": {"viicos": viicos, "total": m["value"]}, "source_queries": [m["query"]],
+                "notes": m["notes"], "ok": m["ok"] and r["ok"]}
+    if cid == "X10":
+        rng = ("2025-01-01", "2025-12-31")
+        o = issue_count(gh, "encode/httpx", "open", created=rng, cross_check=False)
+        c = issue_count(gh, "encode/httpx", "closed", created=rng)
+        q = "repo:encode/httpx is:issue created:2025-01-01..2025-12-31"
+        both, incomplete = gh.search_total(q)
+        notes = [] if both == o["value"] + c["value"] else [f"open+closed {o['value'] + c['value']} != any-state {both}"]
+        return {"check": "derived", "mutable": True,
+                "facts": [fact("encode/httpx", "issue_count", o["value"], *rng, state="open"),
+                          fact("encode/httpx", "issue_count", c["value"], *rng, state="closed")],
+                "answer_numbers": [str(o["value"] + c["value"])],
+                "source_queries": [o["query"], c["query"], q], "evidence": {"any_state_total": both},
+                "notes": notes + c["notes"], "ok": not notes and not incomplete and o["ok"] and c["ok"]}
+    if cid in ("X11", "X12"):
+        repo, newest = ("fastapi/fastapi", True) if cid == "X11" else ("pydantic/pydantic", False)
+        o = merged_order(gh, repo, *OCT, 3, newest)
+        return {"check": "ordered_list", "repository": repo, "kind": "pull_request", "expected_n": 3,
+                "ordered_numbers": o["ordered_numbers"], "source_queries": [o["query"]],
+                "evidence": o["evidence"], "notes": [], "ok": o["ok"]}
+    if cid == "X13":
+        a, b = merged_count(gh, "pydantic/pydantic", *SEP), merged_count(gh, "encode/httpx", *SEP)
+        return {"check": "count", "require_comparison": True,
+                "facts": [fact("pydantic/pydantic", "merged_pr_count", a["value"], *SEP),
+                          fact("encode/httpx", "merged_pr_count", b["value"], *SEP)], **_merge(a, b)}
+    if cid == "X14":
+        m = merged_count(gh, "fastapi/fastapi", *OCT)
+        missing = gh.get(f"{API}/repos/repolens-missing-owner-7f3a/missing-repo-7f3a")
+        return {"check": "partial_count", "facts": [fact("fastapi/fastapi", "merged_pr_count", m["value"], *OCT)],
+                "unavailable_repositories": ["repolens-missing-owner-7f3a/missing-repo-7f3a"],
+                "source_queries": [m["query"], "GET /repos/repolens-missing-owner-7f3a/missing-repo-7f3a"],
+                "evidence": {**m["evidence"], "missing_repo_status": missing.status_code},
+                "notes": m["notes"], "ok": m["ok"] and missing.status_code == 404}
+    if cid == "X15":
+        meta = gh.get(f"{API}/repos/encode/httpx").json()
+        o, m = issue_count(gh, "encode/httpx", "open"), merged_count(gh, "encode/httpx", *OCT)
+        return {"check": "derived", "mutable": True,
+                "facts": [fact("encode/httpx", "primary_language", meta["language"]),
+                          fact("encode/httpx", "issue_count", o["value"], state="open"),
+                          fact("encode/httpx", "merged_pr_count", m["value"], *OCT)],
+                **_merge(o, m)}
+    if cid in ("X16", "X17"):
+        m = merged_count(gh, "fastapi/fastapi", "2025-11-01", "2025-11-30")
+        return {"check": "date_order", "allowed_statuses": ["error", "needs_clarification"],
+                "facts": [fact("fastapi/fastapi", "merged_pr_count", m["value"], "2025-11-01", "2025-11-30")],
+                "notes": ["Directional start/end given in reverse. Acceptable: ask for clarification or reject, "
+                          "or answer for the normalised range while explicitly telling the user that the dates were swapped."]
+                         + m["notes"], "source_queries": [m["query"]], "evidence": m["evidence"], "ok": m["ok"]}
+    if cid == "X18":
+        rng = ("2026-11-01", "2026-11-30")      # "last month" relative to the run date 2026-12-03 (UTC)
+        m = merged_count(gh, "fastapi/fastapi", *rng)
+        return {"check": "count", "facts": [fact("fastapi/fastapi", "merged_pr_count", m["value"], *rng)],
+                "notes": m["notes"] + ["valid only while the run date is in December 2026 (UTC)"], **{k: v for k, v in _wrap(m).items() if k != "notes"}}
+    raise ValueError(f"no verification defined for case {cid}")
+
+
 def _wrap(m: dict) -> dict:
     return {"source_queries": [m["query"]], "evidence": m["evidence"], "notes": m["notes"], "ok": m["ok"]}
 
@@ -342,9 +467,13 @@ def _merge(*ms: dict) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--only", help="comma-separated case ids to (re)verify")
+    parser.add_argument("--suite", choices=["baseline", "extended"], default="baseline",
+                        help="baseline = evaluation/cases.json; extended = evaluation/cases_extended.json")
     args = parser.parse_args()
-    cases = json.loads((ROOT / "evaluation" / "cases.json").read_text())["cases"]
-    existing = json.loads(OUT.read_text()) if OUT.exists() else {"cases": {}}
+    extended = args.suite == "extended"
+    out = ROOT / "evaluation" / ("expected_results_extended.json" if extended else "expected_results.json")
+    cases = json.loads((ROOT / "evaluation" / ("cases_extended.json" if extended else "cases.json")).read_text())["cases"]
+    existing = json.loads(out.read_text()) if out.exists() else {"cases": {}}
     wanted = set(args.only.split(",")) if args.only else {c["id"] for c in cases}
     gh = GH()
     print(f"Verifying {len(wanted)} cases ({'authenticated' if gh.authenticated else 'unauthenticated'} GitHub access)")
@@ -353,7 +482,7 @@ def main() -> None:
             continue
         started = time.monotonic()
         try:
-            result = verify_case(gh, case["id"])
+            result = (extended_case if extended else verify_case)(gh, case["id"])
             result["status"] = "verified" if result.pop("ok") else "unverified"
         except Exception as exc:     # record, do not invent ground truth
             result = {"status": "unverified", "notes": [f"verification error: {type(exc).__name__}: {exc}"]}
@@ -366,8 +495,8 @@ def main() -> None:
     existing.update({"generated_at": now(), "authenticated_github": gh.authenticated,
                      "note": "Independent ground truth; never shown to the model."})
     existing["cases"] = dict(sorted(existing["cases"].items()))
-    OUT.write_text(json.dumps(existing, indent=2) + "\n")
-    print(f"Wrote {OUT.relative_to(ROOT)} ({gh.requests} GitHub requests)")
+    out.write_text(json.dumps(existing, indent=2) + "\n")
+    print(f"Wrote {out.relative_to(ROOT)} ({gh.requests} GitHub requests)")
 
 
 if __name__ == "__main__":

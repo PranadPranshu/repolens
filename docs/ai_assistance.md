@@ -21,6 +21,8 @@ It also ran the commands recorded in `development_journal.md`: Python installati
 | Recommended `gemini-2.5-flash-lite` from the docs; the live API rejects it for new users (HTTP 404) | First call with the author's key | Switched to `gemini-3.1-flash-lite`, after a one-call test of the candidate models |
 | The Run Explorer's run list was cached under a parameter named `_mtime`; Streamlit does not hash underscore-prefixed parameters, so new runs never appeared | The author: a run they had just made was missing from Run Explorer | The cache key is now a hashed parameter covering every run file's name, size and modification time |
 | Run start times were shown in UTC without saying so | The author noticed the times did not match their clock | Times are shown in local time with the zone named |
+| The new exploratory `date_order` scoring check failed X17, where the agent correctly asked for clarification, because it kept the generic "needs a tool call" rule | Reading the X17 log after the exploratory run: the agent's answer was right | Rule fixed, test added, saved answers re-scored into a separate file; the original results file was kept |
+| First version of `evaluate.py --rescore` crashed: `--phase` was still required, and `Path.relative_to` failed on a relative path | Running it | Fixed before any results were relied on |
 | Repository validators were first written as `field_validator(...)(classmethod(lambda ...))`, which is valid but hard to read | The assistant's own review | Replaced with an `Annotated[str, AfterValidator(...)]` type |
 
 ## Assistant claims that are unverified
