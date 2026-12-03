@@ -169,6 +169,8 @@ class SearchMergedPRsResult(SearchMeta):
     end_date: str
     mode: str
     ordering: str | None = None
+    retrieval_method: str | None = Field(
+        default=None, description="List mode: how the population was retrieved (single search or adaptive date splitting).")
     records: list[PRRecord] = []
 
 
@@ -201,6 +203,7 @@ class PRAuthorStatsResult(BaseModel):
     pages_fetched: int
     complete: bool
     ranking_is_partial: bool
+    retrieval_method: str = Field(description="Single search, or adaptive date splitting with the number of partitions.")
     tie_breaker: str = "merged PR count descending, then author login ascending (case-insensitive)"
     authors: list[AuthorCount]
     warnings: list[str] = []

@@ -29,6 +29,7 @@ class Settings:
     max_tool_calls: int = 12
     max_http_requests: int = 30
     max_pages_per_search: int = 10    # 10 x 100 = GitHub's 1,000-result search cap
+    max_split_depth: int = 8          # adaptive retrieval: halvings of a merge-date range (31 days -> 1 day needs 5)
     max_run_seconds: float = 120.0
 
     request_timeout_seconds: float = 15.0
@@ -86,6 +87,7 @@ def load_settings(phase: str | None = None) -> Settings:
         max_tool_calls=_int("MAX_TOOL_CALLS", 12),
         max_http_requests=_int("MAX_HTTP_REQUESTS", 30),
         max_pages_per_search=min(_int("MAX_PAGES_PER_SEARCH", 10), 10),
+        max_split_depth=_int("MAX_SPLIT_DEPTH", 8),
         max_run_seconds=float(_int("MAX_RUN_SECONDS", 120)),
         request_timeout_seconds=float(_int("REQUEST_TIMEOUT_SECONDS", 15)),
         max_retries=_int("MAX_RETRIES", 2),

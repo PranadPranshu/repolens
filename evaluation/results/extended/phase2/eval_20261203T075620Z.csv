@@ -1,0 +1,2 @@
+case_id,category,input,status,verdict,reason,run_id,latency_ms,input_tokens,output_tokens,total_tokens,model_calls,tool_calls,http_requests,retries,estimated_cost_usd
+X04,Large ranking,Who were the three most active merged-PR authors in microsoft/vscode during January 2026?,success,fail,ranking over an incomplete population presented as complete; ranking entries not labelled partial,run_20261203T075620_d2269d,51081.8,7521,981,8502,4,1,17,0,0.003352

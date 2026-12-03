@@ -262,16 +262,22 @@ class GitHubClient:
         max_records: int | None = None,
         sort: str | None = None,
         order: str | None = None,
+        start_page: int = 1,
     ) -> SearchResult:
-        """Run a search and follow `next` links within page/record/budget limits."""
+        """Run a search and follow `next` links within page/record/budget limits.
+
+        `start_page` > 1 continues a search whose earlier pages were already fetched
+        (used by adaptive retrieval, which inspects page 1 before deciding to split)."""
         params: dict[str, Any] = {"q": query, "per_page": per_page}
         if sort:
             params["sort"] = sort
             params["order"] = order or "desc"
+        if start_page > 1:
+            params["page"] = start_page
         result = SearchResult(query=query)
         seen: set[int] = set()
         url: str = f"{API_ROOT}{SEARCH_PATH}"
-        page = 1
+        page = start_page
         while True:
             response = self._get(url, params, page=page)
             try:

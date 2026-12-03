@@ -142,6 +142,14 @@ def event_summary(r: dict) -> str:
         return f"page {d['page']}: {d['retrieved_so_far']}/{d['api_total_count']} next={d['has_next_page']}"
     if e == "retry_scheduled":
         return f"{d.get('target')} retry {d.get('attempt')} in {d.get('wait_seconds')}s ({d.get('reason')})"
+    if e == "adaptive_retrieval_started":
+        return f"SPLIT NEEDED: {d.get('api_total_count')} PRs in {'..'.join(d.get('interval', []))} exceed the 1,000 cap"
+    if e in ("partition_inspected", "partition_failed"):
+        return (f"depth {d.get('depth')} {d.get('start')}..{d.get('end')}: total={d.get('api_total_count')} "
+                f"retrieved={d.get('retrieved')} → {d.get('decision')}" + (" ERROR" if e == "partition_failed" else ""))
+    if e == "adaptive_retrieval_completed":
+        return (f"{d.get('retrieved_unique')}/{d.get('original_api_total_count')} PRs from {d.get('leaf_partitions')} "
+                f"partitions, {d.get('http_requests_used')} requests, complete={d.get('complete')}")
     if e == "plan_created":
         return " | ".join(d.get("steps", []))[:160]
     if e in ("run_completed", "run_failed"):
@@ -223,7 +231,7 @@ def explorer_tab() -> None:
 
     st.subheader("Model and tool events")
     for r in records:
-        if r["event"].startswith(("llm_call", "tool_", "plan_", "final_output")):
+        if r["event"].startswith(("llm_call", "tool_", "plan_", "final_output", "adaptive_", "partition_")):
             with st.expander(f"#{r['sequence']} {r['event']} — {event_summary(r)[:110]}"):
                 st.json(r["data"])
 

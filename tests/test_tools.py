@@ -64,11 +64,12 @@ def test_list_mode_retrieves_population_and_returns_limit(settings, ctx):
 
 
 def test_list_mode_marks_selection_partial_when_population_not_fully_retrieved(settings, ctx):
-    fake = simple_github([search_response([pr_item(i) for i in range(3)], total=1500)])
-    settings = settings.__class__(**{**settings.__dict__, "max_pages_per_search": 1})
+    # 1,500 PRs merged on ONE day: the range cannot be split, so only 1,000 are reachable.
+    from fakes import SearchSimulator, dated_pr
+    sim = SearchSimulator([dated_pr(i, "2025-10-01T00:00:00Z", "2025-10-05T10:00:00Z") for i in range(1, 1501)])
+    client = GitHubClient(settings, ctx, transport=sim.github().transport(), sleep=lambda s: None)
     out = tools.search_merged_prs(SearchMergedPRsInput(
-        repository="octo/repo", start_date="2025-10-01", end_date="2025-10-31", mode="list", limit=3),
-        client_for(settings, ctx, fake))
+        repository="octo/repo", start_date="2025-10-05", end_date="2025-10-05", mode="list", limit=3), client)
     assert out.complete is False
     assert any("may not be the true earliest merged first selection" in w for w in out.warnings)
 
@@ -163,13 +164,15 @@ def test_author_stats_complete_population(settings, ctx):
 
 
 def test_author_stats_marks_partial_ranking_when_population_exceeds_cap(settings, ctx):
-    fake = simple_github([search_response([pr_item(i) for i in range(5)], total=1024)])
+    # 1,024 PRs on a single day: adaptive splitting cannot help, so the ranking stays PARTIAL.
+    from fakes import SearchSimulator, dated_pr
+    sim = SearchSimulator([dated_pr(i, "2025-10-01T00:00:00Z", "2025-10-05T10:00:00Z") for i in range(1, 1025)])
+    client = GitHubClient(settings, ctx, transport=sim.github().transport(), sleep=lambda s: None)
     out = tools.get_pr_author_stats(PRAuthorStatsInput(
-        repository="octo/repo", start_date="2025-10-01", end_date="2025-10-31"),
-        client_for(settings, ctx, fake))
-    assert out.ranking_is_partial and not out.complete
+        repository="octo/repo", start_date="2025-10-05", end_date="2025-10-05"), client)
+    assert out.ranking_is_partial and not out.complete and out.total_prs_considered == 1000
     assert any("PARTIAL" in w for w in out.warnings)
-    assert any("at most 1000" in w for w in out.warnings)
+    assert any("single day cannot be split" in w for w in out.warnings)
 
 
 def test_long_titles_truncated():

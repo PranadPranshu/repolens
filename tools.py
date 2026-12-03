@@ -19,6 +19,7 @@ from urllib.parse import urlencode
 from pydantic import BaseModel
 
 from github_client import SEARCH_RESULT_CAP, GitHubClient, SearchResult, utc_timestamp
+from retrieval import Collection, collect_merged_prs
 from schemas import (
     AuthorCount, GetRepositoryInput, IssueRecord, PRAuthorStatsInput, PRAuthorStatsResult,
     PRRecord, RepositoryInfo, SearchIssuesInput, SearchIssuesResult, SearchMergedPRsInput,
@@ -76,6 +77,24 @@ def _common_warnings(result: SearchResult, end: date | None) -> list[str]:
     if end and end > datetime.now(timezone.utc).date():
         warnings.append("The date range extends into the future (UTC); results only cover data up to now.")
     if result.total_count == 0 and not result.incomplete_results:
+        warnings.append("The search completed successfully and found no matching records.")
+    return warnings
+
+
+def _collection_warnings(c: Collection, end: date) -> list[str]:
+    """Warnings for a merged-PR population retrieved by collect_merged_prs."""
+    warnings = list(c.problems)
+    if c.incomplete_results:
+        warnings.append("GitHub reported incomplete_results=true (a search timed out); some PRs may be missing.")
+    if c.adaptive:
+        warnings.append(f"{c.api_total_count} PRs match, more than GitHub's {SEARCH_RESULT_CAP}-result search cap, so "
+                        f"the merge-date range was split into {c.leaf_count} partitions and retrieved separately "
+                        f"({len(c.items)} distinct PRs retrieved).")
+    if c.duplicates_removed:
+        warnings.append(f"Removed {c.duplicates_removed} duplicate records.")
+    if end > datetime.now(timezone.utc).date():
+        warnings.append("The date range extends into the future (UTC); results only cover data up to now.")
+    if c.api_total_count == 0 and not c.incomplete_results:
         warnings.append("The search completed successfully and found no matching records.")
     return warnings
 
@@ -141,17 +160,20 @@ def search_merged_prs(args: SearchMergedPRsInput, client: GitHubClient) -> Searc
         # GitHub search cannot sort by merge date, and taking the first `limit` results of a
         # created-date sort returns the earliest-CREATED PRs, not the earliest-merged ones (the
         # Phase 1 bug). So retrieve every matching PR and select by merged_at in Python.
-        result = client.search_issues(query, per_page=100, max_pages=client.settings.max_pages_per_search,
-                                      sort="created", order="asc")
-        records = select_by_merge_time(result.items, args.order, args.limit)
-        enumerated_all = len(result.items) >= result.total_count and not result.incomplete_results
+        collection = collect_merged_prs(client, repository, args.start_date, args.end_date, merged_pr_query)
+        records = select_by_merge_time(collection.items, args.order, args.limit)
+        enumerated_all = collection.complete
         which = "earliest merged first" if args.order == "merged_asc" else "most recently merged first"
-        ordering = (f"merge time, {which} (sorted in Python over {len(result.items)} of "
-                    f"{result.total_count} matching PRs)")
+        ordering = (f"merge time, {which} (sorted in Python over {len(collection.items)} of "
+                    f"{collection.api_total_count} matching PRs)")
         if not enumerated_all:
-            warnings.append(f"Only {len(result.items)} of {result.total_count} matching PRs could be retrieved, "
-                            f"so this may not be the true {which} selection. Report it as partial.")
-    warnings += _common_warnings(result, args.end_date)
+            warnings.append(f"Only {len(collection.items)} of {collection.api_total_count} matching PRs could be "
+                            f"retrieved, so this may not be the true {which} selection. Report it as partial.")
+        result = SearchResult(query=query, total_count=collection.api_total_count,
+                              incomplete_results=collection.incomplete_results, items=collection.items,
+                              pages_fetched=collection.pages_fetched)
+    warnings += (_common_warnings(result, args.end_date) if args.mode == "count"
+                 else _collection_warnings(collection, args.end_date))
     # complete/more_records_exist describe a returned list; they do not apply to a count.
     complete, more = None, False
     if args.mode == "list":
@@ -172,6 +194,7 @@ def search_merged_prs(args: SearchMergedPRsInput, client: GitHubClient) -> Searc
         complete=complete,
         more_records_exist=more,
         ordering=ordering,
+        retrieval_method=collection.method() if args.mode == "list" else None,
         records=records,
         search_url=web_search_url(query, "pullrequests"),
         warnings=warnings,
@@ -281,25 +304,27 @@ def get_pr_author_stats(args: PRAuthorStatsInput, client: GitHubClient) -> PRAut
     """Rank authors by number of merged PRs in a merge-date range."""
     repository, warnings = client.verify_public_repository(args.repository)
     query = merged_pr_query(repository, args.start_date, args.end_date)
-    result = client.search_issues(query, per_page=100, max_pages=client.settings.max_pages_per_search,
-                                  sort="created", order="asc")
-    warnings += _common_warnings(result, args.end_date)
-    complete = len(result.items) >= result.total_count and not result.incomplete_results
+    # Phase 2: retrieve the whole population, splitting the merge-date range when it exceeds
+    # GitHub's 1,000-result search cap (Phase 1 ranked only the first 1,000 records).
+    collection = collect_merged_prs(client, repository, args.start_date, args.end_date, merged_pr_query)
+    warnings += _collection_warnings(collection, args.end_date)
+    complete = collection.complete
     if not complete:
-        warnings.append(f"Ranking is PARTIAL: computed from {len(result.items)} of "
-                        f"{result.total_count} matching merged PRs. Do not present it as exact.")
+        warnings.append(f"Ranking is PARTIAL: computed from {len(collection.items)} of "
+                        f"{collection.api_total_count} matching merged PRs. Do not present it as exact.")
     return PRAuthorStatsResult(
         repository=repository,
         start_date=args.start_date.isoformat(),
         end_date=args.end_date.isoformat(),
         search_query=query,
         search_url=web_search_url(query, "pullrequests"),
-        api_total_count=result.total_count,
-        total_prs_considered=len(result.items),
-        pages_fetched=result.pages_fetched,
+        api_total_count=collection.api_total_count,
+        total_prs_considered=len(collection.items),
+        pages_fetched=collection.pages_fetched,
         complete=complete,
         ranking_is_partial=not complete,
-        authors=rank_authors(result.items, args.top_k),
+        retrieval_method=collection.method(),
+        authors=rank_authors(collection.items, args.top_k),
         warnings=warnings,
     )
 
