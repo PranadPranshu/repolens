@@ -127,3 +127,42 @@ The full write-up is in `docs/phase1_extended_investigation.md`. The agent sourc
 **Scoring defect of my own.** The new `date_order` check kept the generic "needs a successful tool call" rule. X17, where the agent correctly asked for clarification, therefore failed. The check was fixed, a test was added, and the saved answers were re-scored (`eval_20261203T065404Z_rescored.json`). The original results file is unchanged.
 
 **Main finding.** "First/last merged" list questions were wrong in 6 of 8 live runs (X11, X12, plus three repeats each). List mode selects the earliest-*created* PRs, and the model presents them as merge-ordered.
+
+## 2026-12-03 — Phase 2, Milestones 2–4
+
+**Bug A: merge-order lists** (commit `64b7809`).
+- Regression test `tests/test_merge_order.py` fails on the original code (`[1, 2, 3] != [4, 5, 6]`) and passes after the fix.
+- Live check: X11 and X12, 3 runs each, all 6 list the verified PRs (`evaluation/results/extended/phase2/eval_20261203T0750*`). They are still scored `partial` because Bug B was not yet fixed at that commit.
+
+**Bug B: list completeness** (commit `3f2f204`).
+- `complete` now means "exactly what was requested". `truncated` is replaced by `more_records_exist`.
+- Regression tests: `tests/test_list_completeness.py`.
+
+**Feature: adaptive merge-date splitting** (commit `8380cbf`).
+- New module `retrieval.py`, with 17 tests.
+- Live check, X04: all 1,394 PRs retrieved in 2 partitions, 17 requests, exact verified ranking (`run_20261203T075620_d2269d`).
+- The X04 / case 15 criterion required a "partial" label above 1,000 PRs. It was corrected, with its reason recorded, in `criteria_corrections.json`. Phase 1 keeps 19/22 under the corrected criteria.
+
+**First Phase 2 evaluation, 08:04–08:46 UTC: degraded by a Gemini outage, kept as evidence.**
+- Results: `evaluation/results/phase2/eval_20261203T080409Z.json` (16/22 under the original criteria) and `evaluation/results/extended/phase2/eval_20261203T082420Z.json` (15/18).
+- The logs show **48** Gemini `503 "This model is currently experiencing high demand"` or `504 "Deadline expired"` errors. The whole Phase 1 evaluation had 2.
+- Cases 01, 04, 05, X10 and X15 ended `error` because the model calls failed after their bounded retries. That is an external API failure.
+- X16 "passed" only because its model calls failed and `error` is an accepted status for that check. It is **not** counted as evidence of a fix.
+- Latency (average 45 s, against 8.7 s in Phase 1) is dominated by the outage and is not comparable.
+- Genuine findings in that run:
+  - Case 15 returned the exact verified top 5 from all 1,024 PRs.
+  - **Case 16 regressed.** Asked to list *all* 128 PRs, the agent requested 10, and the new completeness rule reported that as complete, so the run ended `success`.
+
+**Regression fix** (commit `935151b`).
+- List tools gain `all_requested`. When it is true and more records exist, the tool reports the list as incomplete.
+- Regression test `test_list_all_with_more_records_than_returned_is_incomplete` fails before the fix and passes after.
+
+**Gemini check after the fix:** 2 of 3 one-word calls still returned 503. The evaluation is re-run automatically once 5 consecutive calls succeed.
+
+**Final Phase 2 evaluation** (08:49 and 09:02 UTC runs, after Gemini passed 5 consecutive health checks):
+- `evaluation/results/phase2/eval_20261203T084953Z.json`: baseline 19/22 under the original criteria, **21/22 under the corrected criteria** (0 failed, case 05 unverified pending manual review).
+- `evaluation/results/extended/phase2/eval_20261203T090227Z.json`: exploratory 16/18, **17/18 corrected** (X16 unfixed).
+- Phase 1 under the same corrected criteria: 19/22 and 16/18.
+- Gemini still produced 16 failures and retries in the baseline run. Model-call time was 325 s, against 132 s in Phase 1, so no latency comparison is claimed (`docs/improvements.md` §5).
+
+Key run logs are copied, unedited, to `evidence/runs/` after a credential-pattern scan. They still need the author's review before publishing.

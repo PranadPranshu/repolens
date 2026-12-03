@@ -2151,7 +2151,7 @@
     }
   ],
   "rescored_from": "eval_20261203T065404Z.json",
-  "rescored_at": "2026-12-03T07:57:44+00:00",
+  "rescored_at": "2026-12-03T09:14:21+00:00",
   "criteria": "corrected (see evaluation/criteria_corrections.json)",
   "corrections_applied": {
     "X04": "The original partial_ranking criterion required the ranking to be labelled partial whenever more than 1,000 PRs match, because Phase 1 could not retrieve more than one search's 1,000 results. That encodes a limitation of the implementation rather than the user's need. Corrected: a ranking computed from the whole population that matches the verified per-day enumeration exactly is also correct; otherwise the original partial_ranking rules apply unchanged. Phase 1's labelled-partial answer still passes under the corrected criterion."

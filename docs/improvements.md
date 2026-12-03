@@ -93,7 +93,67 @@ If evidence later showed GitHub time dominating, the safe option would be a smal
 
 ## 5. Measured results
 
-*Filled in from the Phase 2 evaluation; see the next section.*
+Final runs:
+- Phase 2 baseline: `evaluation/results/phase2/eval_20261203T084953Z.json`, started 08:49 UTC.
+- Phase 2 exploratory: `evaluation/results/extended/phase2/eval_20261203T090227Z.json`.
+
+Both used the same model (`gemini-3.1-flash-lite`), the same settings and pauses, and ground truth re-verified at 07:58–08:04 UTC the same day.
+
+The first Phase 2 attempt (08:04–08:46 UTC) was degraded by a Gemini outage: 48 HTTP 503/504 errors. It is kept as `eval_20261203T080409Z` and `eval_20261203T082420Z`, but not used for comparisons; see the development journal.
+
+**Correctness.** "Corrected" applies the same criteria corrections to both phases; see `evaluation/criteria_corrections.json`.
+
+| | Phase 1 original | Phase 1 corrected | Phase 2 original | Phase 2 corrected |
+|---|---|---|---|---|
+| Baseline (22): passed / failed / unverified | 18 / 4 / 0 | 19 / 3 / 0 | 19 / 2 / 1 | **21 / 0 / 1** |
+| Baseline verified success rate | 81.8% | 86.4% | 90.5% | **100%** |
+| Exploratory (18): passed / failed | 15 / 3 | 16 / 2 | 16 / 2 | **17 / 1** |
+
+- **Phase 1 failures under corrected criteria:** 04, 05, 10 (Bug B); X12 (Bug A); X16 (silent date swap).
+- **Phase 2 under corrected criteria:**
+  - Case 05 is **unverified**. Its automatic checks pass, and it is waiting for the author's manual review of the theme summary.
+  - X16 still fails. That issue is not fixed.
+- **Phase 2 under the original criteria:** case 15 and X04 fail only because those criteria demanded a "partial" label above 1,000 PRs. Case 19 fails as it did in Phase 1.
+
+**Bug A, before and after** (X11 + X12, "first/last merged"):
+
+| | Phase 1 | Phase 2 |
+|---|---|---|
+| Correct PRs listed | 2 of 8 runs | 8 of 8 runs (6 at commit `64b7809` + 2 in the final run) |
+
+**Retrieval completeness and ranking accuracy:**
+
+| | Phase 1 | Phase 2 |
+|---|---|---|
+| Case 15 coverage | 1,000 / 1,024 (97.7%) | **1,024 / 1,024** |
+| Case 15 top-5 authors with exact verified count | 2 of 5 (bpasero, Tyriar); rank 5 wrong | **5 of 5**, order identical to verified |
+| X04 coverage | 1,000 / 1,394 (71.7%) | **1,394 / 1,394** |
+| X04 top-3 with exact verified count | 0 of 3; rank 3 wrong | **3 of 3** |
+| HTTP requests (case 15 / X04, single runs) | 12 / 12 | 14 / 17 |
+
+**Cost and latency** (suite totals; single runs, not repeated):
+
+| | Phase 1 baseline | Phase 2 baseline | Phase 1 exploratory | Phase 2 exploratory |
+|---|---|---|---|---|
+| Average / median latency | 8.7 s / 6.4 s | 24.7 s / 17.3 s | 23.3 s / 15.9 s | 29.4 s / 19.7 s |
+| Total time inside Gemini calls | 132 s | **325 s** | 335 s | 327 s |
+| Total time inside GitHub requests | 52 s | 75 s | 71 s | 83 s |
+| Gemini call failures (503/504/429), retries | 2, 2 | **16, 16** | 3, 3 | 4, 4 |
+| Tokens (total / average) | 169,038 / 7,684 | 185,891 / 8,450 | 183,309 / 10,184 | 175,735 / 9,763 |
+| Tool calls / HTTP requests | 27 / 59 | 28 / 63 | 40 / 81 | 32 / 80 |
+| Estimated cost (paid-tier prices) | $0.067 | $0.066 | $0.062 | $0.059 |
+
+**What can and cannot be claimed:**
+- **Accuracy:** improved, on the same cases with the same criteria.
+- **Completeness:** large rankings are now complete, at the cost of more GitHub requests. Case 15 went from 12 to 14 requests; X04 from 12 to 17.
+- **Latency:** **no claim.** The Phase 2 baseline was 2.8× slower on average. But time spent inside Gemini calls rose 2.5× (132 s to 325 s) with 16 provider errors, against 2 in Phase 1, while time inside GitHub requests rose by 23 s across 22 cases. The difference is dominated by provider conditions, not by the code. The runs were not repeated under comparable conditions, so the effect of Phase 2 on latency is **not established**.
+- **Tokens:** baseline average +10%, exploratory −4%. These are single runs, so the result is inconclusive.
+- **Regressions:** case 16 regressed in the first Phase 2 attempt and was fixed in `935151b`; it passes in the final run. No other baseline case regressed.
+
+**Still observed:**
+- X02 again made 8 tool calls (34,086 tokens) before answering "unsupported": repeated identical calls, Bug D, not fixed.
+- X16 still swaps directional dates silently.
+
 
 ## 6. Alternatives considered
 
@@ -107,7 +167,7 @@ If evidence later showed GitHub time dominating, the safe option would be a smal
 
 ## 7. Trade-offs that remain
 
-- **More requests and more time** for large populations. X04: 17 requests and 51 s in Phase 2, against 12 requests and 42 s in Phase 1 (single runs; see §5 for the suite-level comparison).
+- **More GitHub requests** for large populations: X04 needs 17 requests, against 12 in Phase 1. Timing differences could not be isolated from Gemini's slowdown on the day (§5).
 - **Small populations now pay a little more in list mode.** The whole population is fetched so the merge-order selection is exact (Bug A). For example, 128 PRs need 2 pages.
 - **Very large ranges stay partial,** because of the budget.
 - **More than 1,000 PRs merged on one day** cannot be retrieved completely through search.

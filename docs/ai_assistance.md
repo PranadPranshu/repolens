@@ -26,9 +26,13 @@ It also ran the commands recorded in `development_journal.md`: Python installati
 | While rewriting two tests for adaptive retrieval, a text-slicing edit also deleted two unrelated tests in `tests/test_tools.py` (`test_canonical_repository_name_used_in_query`, `test_zero_results_are_reported_as_successful_empty_search`) | The test count dropped from 105 to 103 | Both tests restored from git; count back to 105 |
 | An adaptive-retrieval test expected 15 HTTP requests for 1,395 PRs; the correct number is 16 (1 inspection page + 8 + 7 pages) | The test failed; a debug run showed the code was right and the expectation wrong | Test corrected, with the arithmetic in a comment |
 | The extended X04 and baseline case 15 criteria (`partial_ranking`) required a 'partial' label whenever more than 1,000 PRs match, so an exact ranking from the new feature would score as a failure | The first live Phase 2 run of X04 returned the verified ranking but was scored 'fail' | Corrected criterion (`exact_or_labelled_partial_ranking`) recorded with its reason in `criteria_corrections.json`, applied to Phase 1 and Phase 2 alike; original criteria and scores kept |
+| The list-completeness fix (Bug B) made a short list count as complete even when the user asked for **all** records, and its warning text ("not a retrieval shortfall") encouraged the model to call it success: a regression on case 16 | The first Phase 2 evaluation (`run_20261203T081642_4e9ca2`) | `all_requested` flag plus regression test (commit `935151b`); case 16 passes in the final run |
 | Repository validators were first written as `field_validator(...)(classmethod(lambda ...))`, which is valid but hard to read | The assistant's own review | Replaced with an `Annotated[str, AfterValidator(...)]` type |
 
 ## Assistant claims that are unverified
+
+- No latency improvement or regression attributable to Phase 2 is established. The Phase 2 runs coincided with Gemini overload (503/504), and no repeated comparable runs were made.
+- Case 05's theme summary has not been judged by a human.
 
 - The live Gemini path (planning, tool loop, thought signatures, structured finalisation) has worked end to end with `gemini-3.1-flash-lite` in the smoke runs and the 22-case Phase 1 evaluation (`eval_20261203T032117Z`). Results on other models or dates are untested.
 

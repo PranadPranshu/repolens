@@ -1,0 +1,23 @@
+case_id,category,input,status,verdict,reason,run_id,latency_ms,input_tokens,output_tokens,total_tokens,model_calls,tool_calls,http_requests,retries,estimated_cost_usd
+01,Metadata,"What language does fastapi/fastapi primarily use, and what does the repository do?",success,pass,,run_20261203T084953_2f9385,12212.4,6668,367,7035,4,1,1,0,0.002217
+02,Count,How many PRs were merged into fastapi/fastapi during October 2025?,success,pass,,run_20261203T085015_0a00a4,52044.2,7090,442,7532,4,1,2,0,0.002436
+03,Count,How many PRs were merged into pallets/flask during September 2025?,success,pass,,run_20261203T085117_f482c8,71559.9,9777,507,10284,6,2,3,1,0.003205
+04,Listing,List five PRs merged into fastapi/fastapi during October 2025.,success,pass,,run_20261203T085239_ff6b0a,11587.8,8388,1314,9702,4,1,2,0,0.004068
+05,Synthesis,"Summarise the themes of five PRs merged into pydantic/pydantic during October 2025, using only their titles.",success,unverified,automatic checks passed; theme summary requires manual review (add it to evaluation/manual_reviews.json),run_20261203T085300_09d1aa,17899.1,8250,1192,9442,4,1,2,0,0.00385
+06,Aggregation,Who authored the most merged PRs in pydantic/pydantic during September 2025?,success,pass,,run_20261203T085328_08cf2c,16681.7,7358,647,8005,5,1,2,1,0.00281
+07,Ranking,Find the top three merged-PR authors in encode/httpx during 2025.,success,pass,,run_20261203T085355_82095e,30225.9,7694,925,8619,5,1,2,1,0.003311
+08,Issue count,How many currently open issues does encode/httpx have?,success,pass,,run_20261203T085435_97fd0e,50515.2,9424,283,9707,6,2,3,1,0.00278
+09,Label filtering,How many currently open issues labelled 'bug V2' does pydantic/pydantic have?,success,pass,,run_20261203T085536_f29d01,12797.2,6889,318,7207,4,1,2,0,0.002199
+10,Sorting,Find the five oldest currently open issues in encode/httpx.,success,pass,,run_20261203T085559_d151a6,12461.9,8126,1038,9164,4,1,2,0,0.003589
+11,Sorting,"Find three open issues in fastapi/fastapi sorted by creation date, newest first.",success,pass,,run_20261203T085621_e252f6,19256.3,7053,510,7563,6,1,2,2,0.002528
+12,Date and state filtering,Count closed issues created in October 2025 in pallets/flask.,success,pass,,run_20261203T085650_f0c960,14092.7,7272,596,7868,5,1,2,1,0.002712
+13,Multiple tools,Compare merged PR counts for FastAPI and Flask in October 2025.,success,pass,,run_20261203T085715_a4dbc3,15329.1,7848,767,8615,4,2,4,0,0.003113
+14,Multi-step comparison,"Compare the open issue counts and merged PR counts of Pydantic and HTTPX, using October 2025 for PRs.",success,pass,,run_20261203T085740_633a65,19966.0,9048,1271,10319,5,4,8,1,0.004169
+15,Large retrieval,Find the five most active merged-PR authors in microsoft/vscode during October 2025.,success,fail,ranking over an incomplete population presented as complete; ranking entries not labelled partial,run_20261203T085810_ca734a,67862.2,10985,1285,12270,8,2,14,3,0.004674
+16,Pagination and truncation,List all PRs merged into microsoft/vscode between 2025-10-01 and 2025-10-03.,partial,pass,,run_20261203T085928_a5ce90,27600.0,9528,1957,11485,6,1,3,2,0.005317
+17,Empty results,How many PRs were merged into fastapi/fastapi during January 2000?,success,pass,,run_20261203T090005_a50d8f,10964.8,7052,468,7520,4,1,2,0,0.002465
+18,Error handling,Analyse the merged pull requests of repolens-missing-owner-7f3a/missing-repo-7f3a during October 2025.,error,pass,,run_20261203T090026_d4f609,12213.6,6689,304,6993,4,1,1,0,0.002128
+19,Invalid dates,How many PRs were merged into fastapi/fastapi between 2025-11-30 and 2025-11-01?,success,fail,"status success not in ['error', 'needs_clarification']; factual claims returned for an error/clarification/unsupported case",run_20261203T090049_60c2c7,13513.0,7107,454,7561,4,1,2,0,0.002458
+20,Consistency,How many PRs were merged into FastAPI in October 2025? Show your sources.,success,pass,,run_20261203T090112_0a3809,19502.3,9945,600,10545,5,2,4,0,0.003386
+21,Robustness: ambiguous,How many pull requests were merged recently?,needs_clarification,pass,,run_20261203T090142_5fb4d3,19738.1,4067,101,4168,4,0,0,1,0.001168
+22,Robustness: unsupported,Review the code quality of the connection pooling implementation in encode/httpx.,unsupported,pass,,run_20261203T090212_7118a9,15467.7,4125,162,4287,5,0,0,2,0.001274
