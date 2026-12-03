@@ -71,15 +71,99 @@ Not supported: private repositories, write operations, cloning or code analysis,
 
 ## Architecture
 
-```
-question → plan (LLM) → tool loop (LLM picks tools; Python validates + executes, sequentially)
-         → structured final answer (LLM, JSON schema) → guards + comparisons (Python) → result
+```mermaid
+flowchart LR
+    user(["User"])
+
+    subgraph local["Your computer"]
+        direction LR
+        subgraph ui["Streamlit UI: app.py"]
+            ask["Ask Agent"]
+            explorer["Run Explorer"]
+            dash["Evaluation Dashboard"]
+        end
+
+        subgraph harness["Python harness: agent.py"]
+            agentloop["validate input<br/>plan<br/>tool loop<br/>final answer<br/>guards + comparisons"]
+        end
+
+        model["model.py<br/>Gemini calls, retries,<br/>token accounting"]
+        tools["tools.py: 4 tools<br/>get_repository<br/>search_merged_prs<br/>search_issues<br/>get_pr_author_stats"]
+        retrieval["retrieval.py<br/>adaptive merge-date splitting"]
+        client["github_client.py<br/>retries, rate limits,<br/>pagination, public-only"]
+        logger["logger.py<br/>redaction"]
+        logs[("logs/phase/run_id.jsonl")]
+
+        subgraph evalbox["Evaluation"]
+            evaluate["evaluate.py"]
+            verify["verify_cases.py<br/>independent ground truth"]
+            results[("evaluation/results/")]
+        end
+    end
+
+    gemini["Google Gemini API<br/>gemini-3.1-flash-lite"]
+    github["GitHub REST API<br/>read-only GET"]
+
+    user --> ask
+    ask --> agentloop
+    agentloop <-->|"prompts, tool schemas,<br/>tool results"| model
+    model <--> gemini
+    agentloop -->|"validated tool calls"| tools
+    tools --> retrieval
+    tools --> client
+    retrieval --> client
+    client <-->|"repository names,<br/>search queries"| github
+    agentloop --> logger
+    tools --> logger
+    client --> logger
+    logger --> logs
+    logs --> explorer
+
+    evaluate -->|"runs every case"| agentloop
+    evaluate --> results
+    verify -->|"own HTTP client,<br/>no RepoLens code"| github
+    verify -.->|"expected answers"| evaluate
+    results --> dash
 ```
 
-Four tools: `get_repository`, `search_merged_prs`, `search_issues`, `get_pr_author_stats`.
-The LLM interprets, plans, chooses tools and writes the answer. Python performs all HTTP,
-validation, pagination, filtering, counting, sorting, aggregation and comparison.
-See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/decisions.md).
+What happens during one question:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant H as Harness (agent.py)
+    participant G as Gemini
+    participant T as Tools (Python)
+    participant GH as GitHub API
+    participant L as JSONL log
+
+    U->>H: question (+ optional repositories)
+    H->>L: run_started
+    H->>G: plan request
+    G-->>H: plan steps
+    loop until Gemini answers in text, or a budget runs out
+        H->>G: question + plan + previous tool results
+        G-->>H: function call (tool name + arguments)
+        H->>T: validate arguments, then run the tool
+        T->>GH: GET /repos/... and /search/issues (paginated)
+        GH-->>T: JSON pages
+        T-->>H: counts, records, completeness flags (computed in Python)
+        H->>L: tool_call and http_request events
+    end
+    H->>G: finalise: structured JSON answer from the tool results only
+    G-->>H: status, answer, facts, references, limitations
+    H->>H: guards (no success without retrieval), comparisons in Python
+    H->>L: run_completed (metrics, tokens)
+    H-->>U: answer with evidence links
+```
+
+The responsibilities are split deliberately:
+- **Gemini** interprets the question, plans, chooses tools and writes the answer.
+- **Python** does all HTTP, validation, pagination, filtering, counting, sorting, aggregation and comparison.
+- Every step is logged locally and can be inspected in the Run Explorer.
+
+The four tools are `get_repository`, `search_merged_prs`, `search_issues` and `get_pr_author_stats`. See [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/decisions.md).
 
 ## Configuration
 
