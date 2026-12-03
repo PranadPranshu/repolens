@@ -166,3 +166,30 @@ The full write-up is in `docs/phase1_extended_investigation.md`. The agent sourc
 - Gemini still produced 16 failures and retries in the baseline run. Model-call time was 325 s, against 132 s in Phase 1, so no latency comparison is claimed (`docs/improvements.md` §5).
 
 Key run logs are copied, unedited, to `evidence/runs/` after a credential-pattern scan. They still need the author's review before publishing.
+
+## 2026-12-03 — Phase folders in the Streamlit app (found by the author)
+
+**What the author saw.** A question asked in Ask Agent appeared under Run Explorer → **phase1**, and not under phase2.
+
+**Cause.**
+- The author's Streamlit process started at 10:54 IST, while `.env` still said `REPOLENS_PHASE=phase1`.
+- `.env` was changed to `phase2` when the Phase 2 code began, but `load_dotenv()` does not override variables that are already set.
+- The running app therefore kept `phase1`, while Streamlit reloaded the changed modules. Phase 2 code wrote its runs into `logs/phase1/`.
+
+**Scope.**
+- A scan of `agent_version` in every log found **7** mismatched runs, all interactive Ask Agent questions between 07:58 and 09:44 UTC.
+- No evaluation run was affected, and none of the 7 is cited in any document or results file.
+- `logs/phase2`, `logs/extended/phase1` and `logs/extended/phase2` had no mismatches.
+
+**Fix.**
+- `config.load_settings` re-reads `.env` with `override=True`.
+- The phase now defaults to the running code's `AGENT_VERSION`, and a request for a different phase is refused (it says to check out the tag instead). This also stops `evaluate.py --phase phase1` from filing Phase 2 code under Phase 1.
+- Ask Agent shows the code version and the folder that new runs go to.
+- Run Explorer and the Dashboard open on the current phase.
+- Regression test: `tests/test_logger.py::test_runs_are_filed_under_the_phase_of_the_running_code`.
+
+**Clean-up.**
+- The 7 runs were **moved, unedited**, from `logs/phase1/` to `logs/phase2/` (`run_20261203T075838_9a01ab`, `…082736_afdab9`, `…083305_645196`, `…083407_65308a`, `…083552_959b6a`, `…083931_a2ffd1`, `…094425_fc4938`).
+- After the move, every run's code version matches its folder: phase1 has 26 runs and phase2 has 51.
+
+**Verified through the app.** Using Streamlit's `AppTest`, a question was submitted in Ask Agent. It was written to `logs/phase2/run_20261203T095000_6fa749.jsonl` and appears first under Run Explorer → phase2.

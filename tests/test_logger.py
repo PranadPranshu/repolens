@@ -139,3 +139,15 @@ def test_concurrent_writes_produce_whole_ordered_lines(tmp_path):
     records = read_run(logger.path)
     assert sorted(r["sequence"] for r in records) == list(range(1, 401))
     assert [r["sequence"] for r in records] == list(range(1, 401))
+
+
+def test_runs_are_filed_under_the_phase_of_the_running_code(monkeypatch):
+    """Regression: a Streamlit process started while REPOLENS_PHASE=phase1 kept writing Phase 2
+    runs into logs/phase1/ (7 runs, 2026-12-03). The phase now follows AGENT_VERSION."""
+    import pytest
+    from config import AGENT_VERSION, load_settings
+    monkeypatch.setenv("REPOLENS_PHASE", AGENT_VERSION)
+    assert load_settings().phase == AGENT_VERSION
+    other = "phase1" if AGENT_VERSION == "phase2" else "phase2"
+    with pytest.raises(ValueError, match="Runs are filed by the code that produced them"):
+        load_settings(other)

@@ -75,7 +75,7 @@ All settings live in `.env` (see `.env.example`):
 | `MAX_SPLIT_DEPTH` | Adaptive retrieval: how many times a merge-date range may be halved (default 8). |
 | `REQUEST_TIMEOUT_SECONDS`, `MAX_RETRIES` | Per-request timeout and bounded retries (GitHub and Gemini). |
 | `INPUT_PRICE_PER_MILLION`, `OUTPUT_PRICE_PER_MILLION` | USD prices for cost estimates. If empty, cost is reported as unknown. Check https://ai.google.dev/gemini-api/docs/pricing for your model and tier (thinking tokens are billed as output). |
-| `REPOLENS_PHASE` | `phase1` or `phase2`: selects the log/results directory. |
+| `REPOLENS_PHASE` | Optional. Runs are filed under the phase of the running code (`phase2` on `master`). A different value is refused; check out the `phase1-baseline` tag to run Phase 1. |
 
 ## Logs and traces
 

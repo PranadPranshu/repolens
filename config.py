@@ -74,11 +74,24 @@ def _str(name: str, default: str | None) -> str | None:
 
 
 def load_settings(phase: str | None = None) -> Settings:
-    """Load settings from the environment (and a local .env file, if present)."""
-    load_dotenv(PROJECT_ROOT / ".env")
-    chosen_phase = phase or _str("REPOLENS_PHASE", "phase1")
+    """Load settings from the environment (and a local .env file, if present).
+
+    The log/results phase is the phase of the code that is running (AGENT_VERSION).
+    Earlier, the phase came only from REPOLENS_PHASE. A long-running Streamlit process
+    kept the value it read at start-up, because load_dotenv does not override variables
+    already set, so Phase 2 code wrote runs into logs/phase1/. Now:
+      * .env is re-read with override=True, so edits apply without a restart;
+      * asking for a phase that differs from the running code is refused. To produce
+        Phase 1 runs, check out the `phase1-baseline` tag instead.
+    """
+    load_dotenv(PROJECT_ROOT / ".env", override=True)
+    chosen_phase = phase or _str("REPOLENS_PHASE", AGENT_VERSION)
     if chosen_phase not in ("phase1", "phase2"):
         raise ValueError("REPOLENS_PHASE must be 'phase1' or 'phase2'")
+    if chosen_phase != AGENT_VERSION:
+        raise ValueError(f"This code is {AGENT_VERSION}, but phase '{chosen_phase}' was requested. Runs are "
+                         f"filed by the code that produced them: use phase '{AGENT_VERSION}', or check out "
+                         f"the '{chosen_phase}-baseline' tag to run the {chosen_phase} code.")
     return Settings(
         gemini_api_key=_str("GEMINI_API_KEY", None),
         gemini_model=_str("GEMINI_MODEL", DEFAULT_MODEL),

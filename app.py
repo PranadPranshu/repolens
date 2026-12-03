@@ -14,7 +14,7 @@ from pathlib import Path
 import streamlit as st
 
 from agent import run_agent
-from config import PROJECT_ROOT, load_settings
+from config import AGENT_VERSION, PROJECT_ROOT, agent_version, load_settings
 from logger import read_run
 
 st.set_page_config(page_title="RepoLens", layout="wide")
@@ -161,7 +161,8 @@ def event_summary(r: dict) -> str:
 
 def ask_tab() -> None:
     settings = load_settings()
-    st.caption(f"Model: `{settings.gemini_model}` · logs → `logs/{settings.phase}/` · "
+    st.caption(f"Code version: `{agent_version()}` · Model: `{settings.gemini_model}` · "
+               f"new runs are filed in Run Explorer → **{settings.phase}** (`logs/{settings.phase}/`) · "
                f"GitHub token: {'configured' if settings.github_token else 'not configured (60 req/h, 10 searches/min)'}")
     if not settings.gemini_api_key:
         st.error("GEMINI_API_KEY is not set. Copy .env.example to .env and add a key.")
@@ -180,7 +181,8 @@ def ask_tab() -> None:
 
 
 def explorer_tab() -> None:
-    phase = st.radio("Phase", FOLDERS, horizontal=True, key="explorer_phase")
+    phase = st.radio("Phase", FOLDERS, index=FOLDERS.index(AGENT_VERSION), horizontal=True, key="explorer_phase",
+                     help="Ask Agent files new runs under the phase of the running code ({}).".format(AGENT_VERSION))
     log_dir = PROJECT_ROOT / "logs" / phase
     log_dir.mkdir(parents=True, exist_ok=True)
     runs = run_index(str(log_dir), log_signature(log_dir))
@@ -257,7 +259,8 @@ def load_results(phase: str) -> list[Path]:
 
 
 def dashboard_tab() -> None:
-    phase = st.radio("Phase", FOLDERS, horizontal=True, key="dashboard_phase")
+    phase = st.radio("Phase", FOLDERS, index=FOLDERS.index(AGENT_VERSION), horizontal=True, key="dashboard_phase",
+                     help="Ask Agent files new runs under the phase of the running code ({}).".format(AGENT_VERSION))
     files = load_results(phase)
     if not files:
         command = f"python evaluate.py --phase {phase.split('/')[-1]}" + (" --suite extended" if phase.startswith("extended") else "")
