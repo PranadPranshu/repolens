@@ -19,11 +19,13 @@ It also ran the commands recorded in `development_journal.md`: Python installati
 | First version of `verify_cases.py` enumerated every date range one day per search, which needed hundreds of search requests at 10/minute | The assistant's own review of the request budget before running it | Day-splitting is used only for populations above 1,000 |
 | In count mode the search tools returned `truncated=true` / `complete=false` for any non-zero count (zero records returned compared with the total), so a correct count was reported as `partial` | The first live smoke run, `run_20261203T031639_d1d0ab` | Count mode now returns `complete=null`, `truncated=false`; regression test added |
 | Recommended `gemini-2.5-flash-lite` from the docs; the live API rejects it for new users (HTTP 404) | First call with the author's key | Switched to `gemini-3.1-flash-lite`, after a one-call test of the candidate models |
+| The Run Explorer's run list was cached under a parameter named `_mtime`; Streamlit does not hash underscore-prefixed parameters, so new runs never appeared | The author: a run they had just made was missing from Run Explorer | The cache key is now a hashed parameter covering every run file's name, size and modification time |
+| Run start times were shown in UTC without saying so | The author noticed the times did not match their clock | Times are shown in local time with the zone named |
 | Repository validators were first written as `field_validator(...)(classmethod(lambda ...))`, which is valid but hard to read | The assistant's own review | Replaced with an `Annotated[str, AfterValidator(...)]` type |
 
 ## Assistant claims that are unverified
 
-- As of the two smoke runs on 2026-12-03, the live Gemini path (planning, tool loop, thought signatures, structured finalisation) has worked end to end with `gemini-3.1-flash-lite`. The full 22-case evaluation has not yet been run.
+- The live Gemini path (planning, tool loop, thought signatures, structured finalisation) has worked end to end with `gemini-3.1-flash-lite` in the smoke runs and the 22-case Phase 1 evaluation (`eval_20261203T032117Z`). Results on other models or dates are untested.
 
 ## Review by the author
 

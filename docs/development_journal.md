@@ -95,3 +95,16 @@ The GitHub token gives 5,000 core requests per hour and 30 searches per minute.
 - Finalisation calls used 32% of all tokens (54,075 / 169,038). Case 16 used 22,003 tokens, because the 50-record list was sent to the loop model and again to the finalisation call.
 - Case 15 was correctly labelled partial: 1,000 of 1,024 PRs, GitHub's cap. Its partial ranking shows `Copilot` (42) at rank 5, while the verified full-population rank 5 is `meganrogge` (44). The counts were 109 vs 111 and 76 vs 80 for the top authors.
 - Case 11 correctly reported that only 1 open issue exists.
+
+## 2026-12-03 — Run Explorer fixes found during the author's walkthrough
+
+The author asked a question in the app and could not find the new run in Run Explorer. The run file existed (`run_20261203T051433_833047`, status success).
+- **Cause:** `run_index` was cached with `st.cache_data`, keyed on a parameter named `_mtime`. Streamlit does not hash parameters whose names start with an underscore, so the cache never refreshed after the first page load.
+- **Fix:** the key is now a normal parameter: the name, size and modification time of every run file. It changes whenever a run is created or appended to.
+
+The author also found the start times misleading. They were UTC, but the run list did not say so.
+- **Fix:** the app now shows times in the computer's local zone with the zone named, for example `08:57:26 IST`. The log files keep UTC timestamps.
+
+These are display fixes in `app.py` only. The agent, the logs and the Phase 1 evaluation results are unchanged, and the `phase1-baseline` tag still points to the original version.
+
+The trace table in Run Explorer is a read-only table, so clicking a row does nothing. Only model and tool events had expandable details, which left `run_started`, `run_completed` and the HTTP events with no way to see their full data. An "Inspect any step" picker was added under the table to show the full logged data for any event by its sequence number.

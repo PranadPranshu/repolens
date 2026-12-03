@@ -8,6 +8,7 @@ Run with:  python -m streamlit run app.py
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
@@ -67,9 +68,27 @@ def show_result(result: dict) -> None:
     show_metrics(result.get("metrics", {}))
 
 
+def local_time(timestamp: str, with_date: bool = True) -> str:
+    """Show a UTC log timestamp in this computer's local time zone (logs themselves stay in UTC)."""
+    try:
+        local = datetime.fromisoformat(timestamp).astimezone()
+    except (TypeError, ValueError):
+        return str(timestamp)
+    return local.strftime("%Y-%m-%d %H:%M:%S %Z" if with_date else "%H:%M:%S.%f")[: None if with_date else 12]
+
+
+def log_signature(log_dir: Path) -> tuple:
+    """Name, size and modification time of every run file. It changes whenever a run is
+    created or appended to, so the cached index below is rebuilt exactly when needed."""
+    return tuple(sorted((p.name, p.stat().st_size, p.stat().st_mtime_ns) for p in log_dir.glob("*.jsonl")))
+
+
 @st.cache_data(show_spinner=False)
-def run_index(log_dir: str, _mtime: float) -> list[dict]:
-    """Summaries of every run file in a log directory (cached by dir mtime)."""
+def run_index(log_dir: str, signature: tuple) -> list[dict]:
+    """Summaries of every run file in a log directory, newest first.
+
+    `signature` must be a normal (hashed) argument: Streamlit ignores parameters whose
+    names start with an underscore when deciding whether to reuse the cache."""
     rows = []
     for path in sorted(Path(log_dir).glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True):
         records = read_run(path)
@@ -78,7 +97,7 @@ def run_index(log_dir: str, _mtime: float) -> list[dict]:
         first, last = records[0], records[-1]
         terminal = last["event"] in ("run_completed", "run_failed")
         rows.append({
-            "run_id": first["run_id"], "started": first["timestamp"][:19].replace("T", " "),
+            "run_id": first["run_id"], "started": local_time(first["timestamp"]),
             "question": first["data"].get("input", {}).get("question", ""),
             "status": last["data"].get("status", "?") if terminal else "incomplete (no terminal event)",
             "path": str(path),
@@ -154,7 +173,7 @@ def explorer_tab() -> None:
     phase = st.radio("Phase", PHASES, horizontal=True, key="explorer_phase")
     log_dir = PROJECT_ROOT / "logs" / phase
     log_dir.mkdir(parents=True, exist_ok=True)
-    runs = run_index(str(log_dir), log_dir.stat().st_mtime)
+    runs = run_index(str(log_dir), log_signature(log_dir))
     if not runs:
         st.info(f"No runs in logs/{phase}/ yet.")
         return
@@ -188,9 +207,17 @@ def explorer_tab() -> None:
     st.subheader("Chronological trace")
     depths = span_depths(records)
     st.dataframe([{
-        "#": r["sequence"], "time (UTC)": r["timestamp"][11:23], "event": "  " * depths.get(r["span_id"], 0) + r["event"],
+        "#": r["sequence"], "local time": local_time(r["timestamp"], with_date=False), "event": "  " * depths.get(r["span_id"], 0) + r["event"],
         "duration ms": r["duration_ms"], "span": r["span_id"], "parent": r["parent_span_id"], "summary": event_summary(r),
     } for r in records], use_container_width=True, hide_index=True)
+
+    st.markdown("**Inspect any step** — pick its # to see everything that was logged for it:")
+    by_seq = {f"#{r['sequence']} {r['event']} — {event_summary(r)[:90]}": r for r in records}
+    picked = by_seq[st.selectbox("Step", list(by_seq), key=f"inspect_{first['run_id']}",
+                                 label_visibility="collapsed")]
+    st.caption(f"Logged at {local_time(picked['timestamp'])} · span `{picked['span_id']}` · "
+               f"parent `{picked['parent_span_id']}` · duration {picked['duration_ms']} ms")
+    st.json(picked["data"])
 
     st.subheader("Model and tool events")
     for r in records:
@@ -229,7 +256,7 @@ def dashboard_tab() -> None:
     report = json.loads(path.read_text())
     s = report["summary"]
     st.caption(f"{report['evaluation_type']} evaluation · model `{report['model']}` · version `{report['agent_version']}` "
-               f"· {report['started_at']} → {report['finished_at']}")
+               f"· {local_time(report['started_at'])} → {local_time(report['finished_at'])}")
     cols = st.columns(5)
     cols[0].metric("Evaluated", s["evaluated"])
     cols[1].metric("Passed", s["passed"])
